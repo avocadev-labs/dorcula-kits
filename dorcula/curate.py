@@ -9,7 +9,8 @@ from scipy.cluster.vq import kmeans2
 
 from . import config as C
 
-FOLDER_PREFERENCE = ("DRUMS", "OCTA", "RYTM", "Artists", "MULTISAMPLES", "RECORD", "RESAMPLE")
+XML_UNSAFE = "&<>\""
+FOLDER_PREFERENCE = ("DRUMS", "OCTA", "RYTM", "Artists", "MULTISAMPLES", "RECORD", "RESAMPLE", "EXPORTS")
 ONESHOT_CLASSES = {slot_class for _, slot_class in C.KIT_SLOTS}
 SLOT_CLASS = dict(C.KIT_SLOTS)
 # Fallback pools when a slot's own class has nothing compatible left.
@@ -53,46 +54,59 @@ def source_tag(row: dict) -> str:
     return tail[-1].upper() if tail else ""
 
 
+def _folder_rank(row: dict) -> int:
+    return FOLDER_PREFERENCE.index(row["folder"]) if row["folder"] in FOLDER_PREFERENCE else len(FOLDER_PREFERENCE)
+
+
 def usable_oneshots(rows: list[dict]) -> list[dict]:
     """Quality gate + content de-duplication (RYTM mirrors OCTA; keep the preferred folder's copy)."""
     keep: dict[str, dict] = {}
     for r in rows:
         if r.get("error") or r.get("is_silent") or r["category"] not in ONESHOT_CLASSES:
             continue
-        limit = C.MAX_CYMBAL_SECONDS if r["category"] in ("cymbal", "noise") else C.MAX_ONESHOT_SECONDS
+        if any(ch in r["path"] for ch in XML_UNSAFE):   # Deluge's XML reader does not unescape entities
+            continue
+        limit = (C.MAX_CYMBAL_SECONDS if r["category"] in ("cymbal", "noise")
+                 else C.MAX_TONAL_SECONDS if r["category"] == "tonal" else C.MAX_ONESHOT_SECONDS)
         if (r["peak_dbfs"] < C.MIN_PEAK_DBFS or r["lead_silence_ms"] > C.MAX_LEAD_SILENCE_MS
                 or r["trimmed_ms"] > limit * 1000 or r["onset_count"] > 2):
             continue
         prev = keep.get(r["md5"])
-        if prev is None or FOLDER_PREFERENCE.index(r["folder"]) < FOLDER_PREFERENCE.index(prev["folder"]):
+        if prev is None or _folder_rank(r) < _folder_rank(prev):
             keep[r["md5"]] = r
     return list(keep.values())
 
 
+CHARACTER_SOURCES = {
+    "slope": lambda r: r["spectral_slope_db_oct"],
+    "flat_top": lambda r: np.log1p(r["flat_top_ratio"] * 100),
+    "crest": lambda r: -r["crest_db"],
+    "bandwidth": lambda r: _clip_log(r["bandwidth_hz"], 500),
+    "attack": lambda r: r["attack_body_db"],
+    "rel_length": lambda r: _clip_log(r["decay_t40_ms"]),
+    "rel_bright": lambda r: _clip_log(r["centroid_hz"], 20),
+    "level": lambda r: r["peak_dbfs"],
+    "width": lambda r: max(r["width_db"], -40.0),
+}
+
+
 def attach_character(rows: list[dict]) -> None:
-    """Add `character` (corpus/class-relative z-vector) and `bands` (7-band shape) to each row."""
-    def col(key, fn=float):
-        return np.array([fn(r[key]) for r in rows])
-    corpus = {
-        "slope": _z(col("spectral_slope_db_oct")),
-        "flat_top": _z(np.log1p(col("flat_top_ratio") * 100)),
-        "crest": -_z(col("crest_db")),
-        "bandwidth": _z(np.array([_clip_log(r["bandwidth_hz"], 500) for r in rows])),
-        "level": _z(col("peak_dbfs")),
-        "width": _z(np.array([max(r["width_db"], -40.0) for r in rows])),
-    }
-    within = {k: np.zeros(len(rows)) for k in ("attack", "rel_length", "rel_bright")}
-    cats = col("category", str)
+    """Add `character` (z-vector relative to the sample's OWN class) and `bands` (7-band shape).
+
+    Every feature is standardised within its class so that "a saturated, long, dark kick" sits
+    next to "a saturated, long, dark snare": kit coherence is about where each sample lies among
+    its peers, not about kicks and hats sharing absolute numbers.
+    """
+    cats = np.array([r["category"] for r in rows])
+    vectors = np.zeros((len(rows), len(CHARACTER_SOURCES)))
     for cat in set(cats):
         idx = np.nonzero(cats == cat)[0]
-        within["attack"][idx] = _z(np.array([rows[i]["attack_body_db"] for i in idx]))
-        within["rel_length"][idx] = _z(np.array([_clip_log(rows[i]["decay_t40_ms"]) for i in idx]))
-        within["rel_bright"][idx] = _z(np.array([_clip_log(rows[i]["centroid_hz"], 20) for i in idx]))
+        for j, (name, fn) in enumerate(CHARACTER_SOURCES.items()):
+            vectors[idx, j] = _z(np.array([fn(rows[i]) for i in idx])) * CHARACTER_WEIGHTS[name]
     for i, r in enumerate(rows):
-        vec = [(corpus[k][i] if k in corpus else within[k][i]) * w for k, w in CHARACTER_WEIGHTS.items()]
-        r["character"] = np.array(vec)
-        bands = np.array([r[f"band_{b}"] for b in C.BAND_NAMES])
-        r["bands"] = np.sqrt(bands) / (np.linalg.norm(np.sqrt(bands)) + 1e-9)
+        r["character"] = vectors[i]
+        bands = np.sqrt(np.array([r[f"band_{b}"] for b in C.BAND_NAMES]))
+        r["bands"] = bands / (np.linalg.norm(bands) + 1e-9)
         r["source"] = source_tag(r)
 
 
@@ -132,7 +146,7 @@ def describe_kick(kick: dict, kicks: list[dict]) -> str:
         return float((vals < fn(kick[key])).mean())
     sat = pct("spectral_slope_db_oct") + pct("flat_top_ratio") - 1.0   # -1..1
     words = []
-    words.append("Distorted" if sat > 0.6 else "Saturated" if sat > 0.2 else "Clean" if sat < -0.5 else "Warm")
+    words.append("Distorted" if sat > 0.4 else "Saturated" if sat > 0.1 else "Clean" if sat < -0.4 else "Warm")
     p_f0 = pct("f0_hz")
     words.append("Sub" if p_f0 < 0.25 else "Deep" if p_f0 < 0.6 else "Tuned" if p_f0 > 0.85 else "Mid")
     p_len = pct("decay_t40_ms")
@@ -140,7 +154,7 @@ def describe_kick(kick: dict, kicks: list[dict]) -> str:
         words.append("Tight")
     elif p_len > 0.75:
         words.append("Boomy")
-    if kick["bandwidth_hz"] < 12000:
+    if pct("bandwidth_hz") < 0.2:
         words.append("Lofi")
     p_cent = pct("centroid_hz")
     if p_cent > 0.8 and "Distorted" not in words:
@@ -157,7 +171,8 @@ def _masking(cand: dict, slot: str, kit: Kit) -> float:
     for row in kit.rows:
         if any(row["slot"] in g for g in groups):
             pen.append(float(np.dot(cand["bands"], row["bands"])))
-    return float(np.mean(pen)) if pen else 0.0
+    # cosine of 7-band shapes is rarely below 0.5 even for distinct sounds; rescale 0.5..1 -> 0..1
+    return float(np.clip((np.mean(pen) - 0.5) / 0.5, 0, 1)) if pen else 0.0
 
 
 def _pitch_relation(cand: dict, kit: Kit) -> float:
@@ -175,17 +190,30 @@ def _pitch_relation(cand: dict, kit: Kit) -> float:
     return 0.0
 
 
+def _bump_f0(f0: float, lo: float, hi: float) -> float:
+    if f0 <= 0:
+        return 0.0
+    if lo <= f0 <= hi:
+        return 1.0
+    return float(np.exp(-(np.log2(f0 / (lo if f0 < lo else hi)) / 0.5) ** 2))
+
+
 def score(cand: dict, slot: str, kit: Kit, uses: dict[str, int]) -> tuple[float, dict]:
     d = np.linalg.norm(cand["character"] - kit.mean_character) if kit.character else 0.0
     coherence = float(np.exp(-(d / COHERENCE_SIGMA) ** 2 / 2))
     masking = _masking(cand, slot, kit)
     pitch = _pitch_relation(cand, kit) if slot in ("TONE", "PRC1") else 0.0
     pack = 0.1 if cand["source"] and cand["source"] == kit.rows[0]["source"] else 0.0
-    usage = 0.15 * uses.get(cand["md5"], 0)
+    usage = 0.3 * uses.get(cand["md5"], 0)
     fit = cand.get("slot_fit", 0.5)
-    total = 0.5 * fit + 1.0 * coherence - 0.8 * masking + pitch + pack - usage
+    confirmed = 0.15 if cand.get("hint_agrees") else 0.0   # name and audio agree: safer pick
+    same_map = -0.5 if cand["folder"] == "MULTISAMPLES" and any(
+        r["folder"] == "MULTISAMPLES" and r["path"].rsplit("/", 1)[0] == cand["path"].rsplit("/", 1)[0]
+        for r in kit.rows) else 0.0
+    register = 0.3 * _bump_f0(cand["f0_hz"], 40, 400) if slot == "TONE" else 0.0  # bass-register stabs
+    total = 0.8 * fit + 1.0 * coherence - 1.0 * masking + pitch + pack + confirmed + same_map + register - usage
     return total, {"fit": fit, "coherence": coherence, "masking": masking, "pitch": pitch,
-                   "pack": pack, "usage": usage}
+                   "pack": pack, "confirmed": confirmed, "usage": usage}
 
 
 def build_kits(rows: list[dict]) -> list[Kit]:
@@ -202,7 +230,8 @@ def build_kits(rows: list[dict]) -> list[Kit]:
     kits: list[Kit] = []
     for members in clusters:
         n_kits = min(C.KITS_PER_CLUSTER_MAX, max(1, len(members) // 4))
-        for seed in members[:n_kits]:
+        seeds = [m for m in members if m["folder"] != "MULTISAMPLES"] or members
+        for seed in seeds[:n_kits]:
             kit = Kit(name="", family=describe_kick(seed, kicks))
             _add_row(kit, seed, "KICK", {"fit": seed.get("slot_fit", 0.5)}, uses)
             for slot, cls in C.KIT_SLOTS[1:]:
@@ -218,7 +247,7 @@ def build_kits(rows: list[dict]) -> list[Kit]:
 def _pick(kit: Kit, slot: str, cls: str, by_class: dict, uses: dict):
     taken = {r["md5"] for r in kit.rows}
     for pool_cls in (cls, *SLOT_FALLBACK.get(cls, ())):
-        cands = [c for c in by_class.get(pool_cls, []) if c["md5"] not in taken]
+        cands = [c for c in by_class.get(pool_cls, []) if c["md5"] not in taken and c.get("slot_fit", 0) >= 0.3]
         if not cands:
             continue
         scored = [(score(c, slot, kit, uses), c) for c in cands]

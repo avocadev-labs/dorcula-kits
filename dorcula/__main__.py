@@ -43,8 +43,12 @@ def main(argv: list[str] | None = None) -> int:
                 print("card not mounted; kits stay in out/kits", file=sys.stderr)
                 return 2
             C.KITS_OUT_DIR.mkdir(parents=True, exist_ok=True)
+            for stale in C.KITS_OUT_DIR.iterdir():      # only our own generated folder is touched
+                stale.unlink(missing_ok=True)   # macOS drops the ._ sidecar with its file
             for p in paths:
                 shutil.copyfile(p, C.KITS_OUT_DIR / p.name)
+            for sidecar in C.KITS_OUT_DIR.glob("._*"):  # AppleDouble files confuse the Deluge browser
+                sidecar.unlink(missing_ok=True)
             print(f"copied {len(paths)} kits to {C.KITS_OUT_DIR}")
     return 0
 

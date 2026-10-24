@@ -74,39 +74,43 @@ def class_scores(f: dict) -> dict[str, float]:
     highs = f["band_high"] + f["band_air"]
     onsets, flams = f["onset_count"], f["transient_count"]
     attack = f["attack_body_db"]
-    noisy = _lin(flat, 0.05, 0.35)
+    noisy = max(_lin(flat, 0.08, 0.4), 1.0 - _lin(f["peakiness_db"], 6.0, 16.0))
     tonal = _lin(harm, 0.35, 0.8) * (1 - noisy * 0.5)
     sharp = _lin(attack, 0, 10)
     one_shot = 1.0 - _lin(onsets, 3, 8)
 
+    body_lows = f["band_low"] + f["band_lowmid"]      # 60-400 Hz: snare/tom body, absent in claps/hats
     s = {
         "kick": _bump(f0, 35, 110, 0.4) * _lin(lows, 0.3, 0.6) * _bump(cent, 40, 1000, 0.6)
                 * _bump(dur, 50, 1200, 0.8) * (0.4 + 0.6 * tonal) * one_shot,
-        "tom": _bump(f0, 95, 400, 0.35) * _lin(lowmids, 0.25, 0.55) * _bump(cent, 150, 2500, 0.7)
-               * _bump(dur, 60, 1500, 0.8) * tonal * (1 - _lin(lows, 0.55, 0.8)) * one_shot,
-        "snare": _bump(cent, 700, 6000, 0.6) * _bump(flat, 0.04, 0.5, 0.8) * _bump(dur, 40, 700, 0.8)
-                 * _lin(body, 0.15, 0.4) * (1 - _lin(flams, 2, 4)) * one_shot,
+        "tom": _bump(f0, 95, 400, 0.35) * _lin(lowmids, 0.2, 0.5) * _bump(cent, 150, 3000, 0.7)
+               * _bump(dur, 60, 1500, 0.8) * (0.3 + 0.7 * tonal) * (1 - _lin(lows, 0.55, 0.8)) * one_shot,
+        "snare": _bump(cent, 700, 6000, 0.6) * (0.3 + 0.7 * noisy) * _bump(dur, 40, 700, 0.8)
+                 * _lin(body, 0.15, 0.4) * (0.3 + 0.7 * _lin(body_lows, 0.03, 0.15))
+                 * (1 - _lin(flams, 1.5, 3)) * (1 - 0.5 * tonal) * one_shot,
         "clap": _bump(cent, 1200, 6000, 0.6) * noisy * _bump(dur, 30, 700, 0.8)
-                * _lin(flams, 1, 3) * (1 - _lin(lows, 0.1, 0.3)) * one_shot,
-        "hat_closed": _bump(cent, 3500, 15000, 0.5) * noisy * _bump(dur, 5, 150, 0.6)
-                      * (1 - _lin(lows, 0.05, 0.2)) * one_shot,
-        "hat_open": _bump(cent, 3500, 15000, 0.5) * noisy * _bump(dur, 150, 1500, 0.6)
+                * _lin(flams, 1, 2.5) * (1 - 0.7 * _lin(body_lows, 0.08, 0.25)) * one_shot,
+        "hat_closed": _bump(cent, 3500, 15000, 0.5) * noisy * _bump(dur, 5, 220, 0.5)
+                      * (0.4 + 0.6 * sharp) * (1 - _lin(lows, 0.05, 0.2)) * one_shot,
+        "hat_open": _bump(cent, 3500, 15000, 0.5) * noisy * _bump(dur, 220, 1500, 0.5)
                     * (1 - _lin(lows, 0.05, 0.2)) * one_shot,
-        "cymbal": _bump(cent, 2000, 12000, 0.7) * _lin(flat, 0.03, 0.2) * _bump(dur, 700, 8000, 0.8)
+        "cymbal": _bump(cent, 2000, 12000, 0.7) * (0.3 + 0.7 * noisy) * _bump(dur, 700, 8000, 0.8)
                   * (1 - _lin(lows, 0.05, 0.2)) * one_shot,
-        "shaker": _bump(cent, 2500, 12000, 0.6) * noisy * _bump(dur, 40, 400, 0.6)
-                  * (1 - sharp * 0.7) * (1 - _lin(lows, 0.05, 0.2)) * one_shot,
-        "rim": _bump(cent, 800, 7000, 0.6) * _bump(dur, 5, 110, 0.6) * (0.3 + 0.7 * tonal)
+        "shaker": _bump(cent, 2500, 12000, 0.6) * noisy * _bump(dur, 30, 400, 0.6)
+                  * (1 - 0.6 * sharp) * (1 - _lin(lows, 0.05, 0.2)) * one_shot,
+        "rim": _bump(cent, 400, 7000, 0.6) * _bump(dur, 5, 110, 0.6) * (0.3 + 0.7 * tonal)
                * sharp * (1 - _lin(lows, 0.1, 0.3)) * one_shot,
         "perc": _bump(cent, 250, 6000, 0.9) * _bump(dur, 20, 900, 0.9) * (1 - _lin(lows, 0.3, 0.6))
-                * 0.55 * one_shot,
-        "noise": noisy * _bump(dur, 250, 10000, 0.9) * (1 - sharp) * (1 - tonal) * 0.9,
+                * (0.4 + 0.45 * tonal) * one_shot,
+        "noise": noisy * _bump(dur, 250, 10000, 0.9) * (1 - sharp) * (1 - tonal)
+                 * (1 - _lin(lows, 0.3, 0.6)) * 0.9,
         "fx": _bump(full, 300, 12000, 0.9) * (0.3 + 0.7 * _lin(abs(f["pitch_drop_semitones"]), 4, 24))
               * (1 - tonal * 0.5) * 0.8,
         "tonal": tonal * _lin(f["decay_t20_ms"], 80, 300) * (1 - noisy) * _bump(full, 120, 20000, 1.0)
-                 * (1 - _lin(f0, 0, 1) * 0) * (1 - 0.6 * _lin(f0, 30, 100) * _lin(lows, 0.5, 0.8) * _lin(f["pitch_drop_semitones"], 2, 12)),
+                 * (1 - 0.6 * _lin(f0, 30, 100) * _lin(lows, 0.5, 0.8) * _lin(f["pitch_drop_semitones"], 2, 12)),
         "loop": _lin(onsets, 3, 8) * _bump(full, 1200, 60000, 0.8),
-        "texture": _bump(full, 2500, 120000, 0.6) * (1 - _lin(onsets, 2, 6)) * (noisy * 0.6 + (1 - harm) * 0.4),
+        "texture": _bump(full, 2500, 120000, 0.6) * (1 - _lin(onsets, 2, 6)) * (noisy * 0.6 + (1 - harm) * 0.4)
+                   * (1 - _lin(lows, 0.3, 0.6)),
     }
     return {k: float(np.clip(v, 0, 1)) for k, v in s.items()}
 
@@ -124,7 +128,7 @@ def classify(f: dict) -> dict:
     audio_class = best if s1 > 0.15 else "other"
     if margin >= C.CONFIDENT_MARGIN or not hint:
         final = audio_class
-    elif scores.get(hint, 0.0) >= 0.35 * s1:
+    elif scores.get(hint, 0.0) >= 0.25 * s1:
         final = hint                      # audio is ambiguous and the name's class is plausible
     else:
         final = audio_class

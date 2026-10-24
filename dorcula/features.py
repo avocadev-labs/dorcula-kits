@@ -7,6 +7,7 @@ from pathlib import Path
 import librosa
 import numpy as np
 import soundfile as sf
+from scipy.ndimage import median_filter
 from scipy.signal import butter, find_peaks, sosfiltfilt
 
 from . import config as C
@@ -52,16 +53,30 @@ def _band_fractions(freqs: np.ndarray, power: np.ndarray) -> dict[str, float]:
     return out
 
 
-def _spectrum(x: np.ndarray, sr: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Mean power spectrum + per-frame flatness over up to 2 s of signal."""
+def _spectrum(x: np.ndarray, sr: int) -> tuple[np.ndarray, np.ndarray]:
+    """Mean power spectrum over up to 2 s of signal."""
     x = x[: int(2 * sr)]
     n_fft = min(C.N_FFT, max(256, 2 ** int(np.log2(max(len(x), 256)))))
     S = np.abs(librosa.stft(x, n_fft=n_fft, hop_length=n_fft // 4)) ** 2
-    freqs = librosa.fft_frequencies(sr=sr, n_fft=n_fft)
-    frame_energy = S.sum(axis=0) + EPS
-    flat = librosa.feature.spectral_flatness(S=np.sqrt(S))[0]
-    flatness = float((flat * frame_energy).sum() / frame_energy.sum())
-    return freqs, S.mean(axis=1), np.array([flatness])
+    return librosa.fft_frequencies(sr=sr, n_fft=n_fft), S.mean(axis=1)
+
+
+def _noisiness(freqs: np.ndarray, power: np.ndarray, bandwidth_hz: float) -> tuple[float, float]:
+    """(flatness, peakiness_db) over the occupied band only, so empty top bins don't fake tonality.
+
+    Flatness: geometric/arithmetic mean of power (1 = white noise). Peakiness: how far the
+    sharpest 5% of bins stand above a running median of the dB spectrum — harmonic sounds
+    show tall narrow lines (>15 dB), noise shows a smooth ridge (<6 dB).
+    """
+    m = (freqs >= 30) & (freqs <= max(bandwidth_hz, 2000))
+    p = power[m]
+    if p.size < 16 or p.max() <= 0:
+        return 0.0, 0.0
+    p = p + p.max() * 1e-9
+    flat = float(np.exp(np.mean(np.log(p))) / p.mean())
+    db = 10.0 * np.log10(p)
+    resid = db - median_filter(db, size=max(9, p.size // 20), mode="nearest")
+    return flat, float(np.percentile(resid, 95))
 
 
 def _centroid(freqs: np.ndarray, power: np.ndarray) -> float:
@@ -97,9 +112,14 @@ def _fundamental(x: np.ndarray, sr: int) -> tuple[float, float]:
     if lag_max <= lag_min:
         return 0.0, 0.0
     seg = ac[lag_min:lag_max]
-    # first strong peak rather than global max, to avoid octave errors downward
-    peaks = np.nonzero((seg[1:-1] > seg[:-2]) & (seg[1:-1] >= seg[2:]) & (seg[1:-1] > 0.3))[0] + 1
-    idx = int(peaks[0]) if peaks.size else int(np.argmax(seg))
+    # Real periodicity shows as a prominent peak after the autocorrelation has dipped; the tiny
+    # ripple the anti-alias filter leaves near lag 0 must not count. Prefer the earliest peak
+    # that is nearly as tall as the tallest (avoids sub-octave errors).
+    peaks, props = find_peaks(seg, prominence=0.15, height=0.3)
+    if peaks.size == 0:
+        return _zero_crossing_f0(x, sr)
+    tallest = props["peak_heights"].max()
+    idx = int(peaks[np.nonzero(props["peak_heights"] >= 0.85 * tallest)[0][0]])
     lag = idx + lag_min
     return float(sr / lag), float(max(0.0, min(1.0, seg[idx])))
 
@@ -113,12 +133,34 @@ def _rms_env_db(x: np.ndarray, sr: int, win_ms: float = 6.0, hop_ms: float = 2.0
     return 10.0 * np.log10((x[idx] ** 2).mean(axis=1) + EPS)
 
 
-def _count_hits(x: np.ndarray, sr: int, max_ms: float | None, prominence_db: float, floor_db: float) -> int:
+def _count_hits(x: np.ndarray, sr: int, max_ms: float | None, prominence_db: float, floor_db: float,
+                win_ms: float = 6.0) -> int:
     """Number of distinct strikes: envelope peaks separated by a dip of `prominence_db`."""
     seg = x[: int(max_ms * sr / 1000)] if max_ms else x
-    env = _rms_env_db(seg, sr)
+    env = _rms_env_db(seg, sr, win_ms=win_ms)
     peaks, _ = find_peaks(env, prominence=prominence_db, height=env.max() - floor_db, distance=5)
     return int(max(1, len(peaks)))
+
+
+def _zero_crossing_f0(x: np.ndarray, sr: int) -> tuple[float, float]:
+    """Fallback for pitch-sweeping sub kicks: period from zero crossings of the <300 Hz content.
+
+    Harmonicity is 1 minus the spread of the crossing intervals, so a steady tone scores high and
+    a sweep or noise scores low.
+    """
+    sos = butter(4, 300.0, btype="low", fs=sr, output="sos")
+    y = sosfiltfilt(sos, x)
+    if np.abs(y).max() < 1e-4:
+        return 0.0, 0.0
+    crossings = np.nonzero(np.diff(np.signbit(y)))[0]
+    if crossings.size < 4:
+        return 0.0, 0.0
+    periods = np.diff(crossings) * 2 / sr
+    f0 = float(1.0 / np.median(periods))
+    spread = float(np.std(periods) / (np.mean(periods) + EPS))
+    if not (C.F0_MIN_HZ <= f0 <= 300.0):
+        return 0.0, 0.0
+    return f0, float(np.clip(1.0 - spread, 0.0, 0.8))
 
 
 def _multi_transients(x: np.ndarray, sr: int) -> int:
@@ -128,7 +170,8 @@ def _multi_transients(x: np.ndarray, sr: int) -> int:
 
 def _onsets(x: np.ndarray, sr: int) -> int:
     """Strikes over the whole sample; loops and rolls score high, one-shots score 1."""
-    return _count_hits(x, sr, None, prominence_db=10.0, floor_db=30.0)
+    # 30 ms window: longer than one cycle of the lowest sub kick, so pitch does not read as strikes
+    return _count_hits(x, sr, None, prominence_db=10.0, floor_db=30.0, win_ms=30.0)
 
 
 def _stereo(y: np.ndarray) -> dict[str, float]:
@@ -172,18 +215,23 @@ def _analyse_signal(y: np.ndarray, sr: int) -> dict:
     peak_f = int(np.argmax(env_db[start_f:end_f]))
     rms = float(np.sqrt((x ** 2).mean() + EPS))
     decay = _decay_times(env_db[start_f:end_f], peak_f)
-    freqs, power, flat = _spectrum(x, sr)
+    freqs, power = _spectrum(x, sr)
+    bandwidth = _rolloff(freqs, power, 0.995)
+    flat, peakiness = _noisiness(freqs, power, bandwidth)
     attack_len = int(0.02 * sr)
-    att_f, att_p, _ = _spectrum(x[: max(attack_len, 256)], sr)
+    att_f, att_p = _spectrum(x[: max(attack_len, 256)], sr)
     body = x[int(C.BODY_START_MS * sr / 1000): int(C.BODY_END_MS * sr / 1000)]
     f0, harm = _fundamental(body, sr)
     early_f0, _ = _fundamental(x[int(0.005 * sr): int(0.045 * sr)], sr)
     late_f0, _ = _fundamental(x[int(0.06 * sr): int(0.25 * sr)], sr)
     pitch_drop = 12 * np.log2(early_f0 / late_f0) if early_f0 > 0 and late_f0 > 0 else 0.0
-    first5 = x[: int(0.005 * sr)]
-    body_win = x[int(0.02 * sr): int(0.06 * sr)]
-    attack_body_db = (_db(np.sqrt((first5 ** 2).mean() + EPS)) - _db(np.sqrt((body_win ** 2).mean() + EPS))
-                      if len(body_win) > 8 and len(first5) > 8 else 0.0)
+    pk = peak_f * hop
+    hit = x[max(0, pk - int(0.002 * sr)): pk + int(0.003 * sr)]
+    body_win = x[pk + int(0.02 * sr): pk + int(0.06 * sr)]
+    if len(body_win) < 8:                      # sample ends within 60 ms of the hit: a pure click
+        body_win = x[pk + int(0.02 * sr):]
+    attack_body_db = (_db(np.sqrt((hit ** 2).mean() + EPS)) - _db(np.sqrt((body_win ** 2).mean() + EPS))
+                      if len(body_win) > 8 and len(hit) > 8 else 30.0)
     loud = np.abs(x) > 0.1 * peak
     rec = {
         "is_silent": False,
@@ -203,8 +251,9 @@ def _analyse_signal(y: np.ndarray, sr: int) -> dict:
         "centroid_hz": _centroid(freqs, power),
         "attack_centroid_hz": _centroid(att_f, att_p),
         "rolloff85_hz": _rolloff(freqs, power, 0.85),
-        "bandwidth_hz": _rolloff(freqs, power, 0.995),
-        "flatness": float(flat[0]),
+        "bandwidth_hz": bandwidth,
+        "flatness": flat,
+        "peakiness_db": peakiness,
         "spectral_slope_db_oct": _spectral_slope_db_oct(freqs, power),
         "f0_hz": f0,
         "harmonicity": harm,
