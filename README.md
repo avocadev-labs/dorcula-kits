@@ -5,6 +5,9 @@ each one from its audio (filename only breaks ties), and assembles drum kits who
 sonic compatibility: shared texture/attack/decay character, complementary spectra within a register,
 consonant tuning between kick and tonal rows.
 
+Status: 21 kits (`DRC 01-21`) were written to the card on 2026-10-24; not yet auditioned by ear.
+Requires Python 3.10+ with numpy, scipy, soundfile, librosa and the Deluge SD card mounted at `/Volumes/DELUGE CARD`.
+
 ## Run
 
 ```sh
