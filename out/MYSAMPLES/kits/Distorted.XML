@@ -45,183 +45,10 @@
 				<reversed>0</reversed>
 				<timeStretchEnable>0</timeStretchEnable>
 				<timeStretchAmount>0</timeStretchAmount>
-				<fileName>SAMPLES/MYSAMPLES/Kicks/BD_MO_Mod_Wooly_02_SFM.wav</fileName>
+				<fileName>SAMPLES/MYSAMPLES/Kicks/BD_MT_SHRT_E2.wav</fileName>
 				<zone>
 					<startMilliseconds>0</startMilliseconds>
-					<endMilliseconds>451</endMilliseconds>
-				</zone>
-			</osc1>
-			<osc2>
-				<type>sample</type>
-				<transpose>0</transpose>
-				<cents>0</cents>
-				<loopMode>1</loopMode>
-				<reversed>0</reversed>
-				<timeStretchEnable>0</timeStretchEnable>
-				<timeStretchAmount>0</timeStretchAmount>
-				<fileName></fileName>
-				<zone>
-					<startMilliseconds>0</startMilliseconds>
-					<endMilliseconds>9999999</endMilliseconds>
-				</zone>
-			</osc2>
-			<polyphonic>0</polyphonic>
-			<clippingAmount>0</clippingAmount>
-			<voicePriority>1</voicePriority>
-			<sideChainSend>2147483647</sideChainSend>
-			<lfo1>
-				<type>sine</type>
-				<syncLevel>0</syncLevel>
-			</lfo1>
-			<lfo2>
-				<type>sine</type>
-			</lfo2>
-			<mode>subtractive</mode>
-			<unison>
-				<num>1</num>
-				<detune>8</detune>
-			</unison>
-			<compressor>
-				<syncLevel>6</syncLevel>
-				<attack>327244</attack>
-				<release>936</release>
-			</compressor>
-			<delay>
-				<pingPong>1</pingPong>
-				<analog>0</analog>
-				<syncLevel>7</syncLevel>
-			</delay>
-			<lpfMode>24dB</lpfMode>
-			<modFXType>none</modFXType>
-			<defaultParams>
-				<arpeggiatorGate>0x00000000</arpeggiatorGate>
-				<portamento>0x80000000</portamento>
-				<compressorShape>0xDC28F5B2</compressorShape>
-				<oscAVolume>0x7FFFFFFF</oscAVolume>
-				<oscAPulseWidth>0x00000000</oscAPulseWidth>
-				<oscBVolume>0x80000000</oscBVolume>
-				<oscBPulseWidth>0x00000000</oscBPulseWidth>
-				<noiseVolume>0x80000000</noiseVolume>
-				<volume>0x50000000</volume>
-				<pan>0x00000000</pan>
-				<lpfFrequency>0x7FFFFFFF</lpfFrequency>
-				<lpfResonance>0x00000000</lpfResonance>
-				<hpfFrequency>0x80000000</hpfFrequency>
-				<hpfResonance>0x80000000</hpfResonance>
-				<envelope1>
-					<attack>0x80000000</attack>
-					<decay>0xE6666654</decay>
-					<sustain>0x7FFFFFD2</sustain>
-					<release>0x80000000</release>
-				</envelope1>
-				<envelope2>
-					<attack>0xE6666654</attack>
-					<decay>0xE6666654</decay>
-					<sustain>0xFFFFFFE9</sustain>
-					<release>0xE6666654</release>
-				</envelope2>
-				<lfo1Rate>0x1999997E</lfo1Rate>
-				<lfo2Rate>0x00000000</lfo2Rate>
-				<modulator1Amount>0x80000000</modulator1Amount>
-				<modulator1Feedback>0x80000000</modulator1Feedback>
-				<modulator2Amount>0x80000000</modulator2Amount>
-				<modulator2Feedback>0x80000000</modulator2Feedback>
-				<carrier1Feedback>0x80000000</carrier1Feedback>
-				<carrier2Feedback>0x80000000</carrier2Feedback>
-				<modFXRate>0x00000000</modFXRate>
-				<modFXDepth>0x00000000</modFXDepth>
-				<delayRate>0x00000000</delayRate>
-				<delayFeedback>0x80000000</delayFeedback>
-				<reverbAmount>0x80000000</reverbAmount>
-				<arpeggiatorRate>0x00000000</arpeggiatorRate>
-				<patchCables>
-					<patchCable>
-						<source>velocity</source>
-						<destination>volume</destination>
-						<amount>0x3FFFFFE8</amount>
-					</patchCable>
-				</patchCables>
-				<stutterRate>0x00000000</stutterRate>
-				<sampleRateReduction>0x80000000</sampleRateReduction>
-				<bitCrush>0x80000000</bitCrush>
-				<equalizer>
-					<bass>0x00000000</bass>
-					<treble>0x00000000</treble>
-					<bassFrequency>0x00000000</bassFrequency>
-					<trebleFrequency>0x00000000</trebleFrequency>
-				</equalizer>
-				<modFXOffset>0x00000000</modFXOffset>
-				<modFXFeedback>0x00000000</modFXFeedback>
-			</defaultParams>
-			<midiKnobs>
-			</midiKnobs>
-			<modKnobs>
-				<modKnob>
-					<controlsParam>pan</controlsParam>
-				</modKnob>
-				<modKnob>
-					<controlsParam>volumePostFX</controlsParam>
-				</modKnob>
-				<modKnob>
-					<controlsParam>lpfResonance</controlsParam>
-				</modKnob>
-				<modKnob>
-					<controlsParam>lpfFrequency</controlsParam>
-				</modKnob>
-				<modKnob>
-					<controlsParam>env1Release</controlsParam>
-				</modKnob>
-				<modKnob>
-					<controlsParam>env1Attack</controlsParam>
-				</modKnob>
-				<modKnob>
-					<controlsParam>delayFeedback</controlsParam>
-				</modKnob>
-				<modKnob>
-					<controlsParam>delayRate</controlsParam>
-				</modKnob>
-				<modKnob>
-					<controlsParam>reverbAmount</controlsParam>
-				</modKnob>
-				<modKnob>
-					<controlsParam>volumePostReverbSend</controlsParam>
-					<patchAmountFromSource>compressor</patchAmountFromSource>
-				</modKnob>
-				<modKnob>
-					<controlsParam>pitch</controlsParam>
-					<patchAmountFromSource>lfo1</patchAmountFromSource>
-				</modKnob>
-				<modKnob>
-					<controlsParam>lfo1Rate</controlsParam>
-				</modKnob>
-				<modKnob>
-					<controlsParam>pitch</controlsParam>
-				</modKnob>
-				<modKnob>
-					<controlsParam>stutterRate</controlsParam>
-				</modKnob>
-				<modKnob>
-					<controlsParam>bitcrushAmount</controlsParam>
-				</modKnob>
-				<modKnob>
-					<controlsParam>sampleRateReduction</controlsParam>
-				</modKnob>
-			</modKnobs>
-		</sound>
-		<sound>
-			<name>SNAR</name>
-			<osc1>
-				<type>sample</type>
-				<transpose>0</transpose>
-				<cents>0</cents>
-				<loopMode>1</loopMode>
-				<reversed>0</reversed>
-				<timeStretchEnable>0</timeStretchEnable>
-				<timeStretchAmount>0</timeStretchAmount>
-				<fileName>SAMPLES/MYSAMPLES/Recordings/REC_BASS_DOR_03_C13.wav</fileName>
-				<zone>
-					<startMilliseconds>0</startMilliseconds>
-					<endMilliseconds>502</endMilliseconds>
+					<endMilliseconds>221</endMilliseconds>
 				</zone>
 			</osc1>
 			<osc2>
@@ -391,183 +218,10 @@
 				<reversed>0</reversed>
 				<timeStretchEnable>0</timeStretchEnable>
 				<timeStretchAmount>0</timeStretchAmount>
-				<fileName>SAMPLES/MYSAMPLES/Melodic/097_PNO_Elec_G#.wav</fileName>
+				<fileName>SAMPLES/MYSAMPLES/Claps/CP_GLTCH_CLICKDUBBUSY_SHRT_F1.wav</fileName>
 				<zone>
 					<startMilliseconds>0</startMilliseconds>
-					<endMilliseconds>2895</endMilliseconds>
-				</zone>
-			</osc1>
-			<osc2>
-				<type>sample</type>
-				<transpose>0</transpose>
-				<cents>0</cents>
-				<loopMode>1</loopMode>
-				<reversed>0</reversed>
-				<timeStretchEnable>0</timeStretchEnable>
-				<timeStretchAmount>0</timeStretchAmount>
-				<fileName></fileName>
-				<zone>
-					<startMilliseconds>0</startMilliseconds>
-					<endMilliseconds>9999999</endMilliseconds>
-				</zone>
-			</osc2>
-			<polyphonic>0</polyphonic>
-			<clippingAmount>0</clippingAmount>
-			<voicePriority>1</voicePriority>
-			<sideChainSend>2147483647</sideChainSend>
-			<lfo1>
-				<type>sine</type>
-				<syncLevel>0</syncLevel>
-			</lfo1>
-			<lfo2>
-				<type>sine</type>
-			</lfo2>
-			<mode>subtractive</mode>
-			<unison>
-				<num>1</num>
-				<detune>8</detune>
-			</unison>
-			<compressor>
-				<syncLevel>6</syncLevel>
-				<attack>327244</attack>
-				<release>936</release>
-			</compressor>
-			<delay>
-				<pingPong>1</pingPong>
-				<analog>0</analog>
-				<syncLevel>7</syncLevel>
-			</delay>
-			<lpfMode>24dB</lpfMode>
-			<modFXType>none</modFXType>
-			<defaultParams>
-				<arpeggiatorGate>0x00000000</arpeggiatorGate>
-				<portamento>0x80000000</portamento>
-				<compressorShape>0xDC28F5B2</compressorShape>
-				<oscAVolume>0x7FFFFFFF</oscAVolume>
-				<oscAPulseWidth>0x00000000</oscAPulseWidth>
-				<oscBVolume>0x80000000</oscBVolume>
-				<oscBPulseWidth>0x00000000</oscBPulseWidth>
-				<noiseVolume>0x80000000</noiseVolume>
-				<volume>0x50000000</volume>
-				<pan>0x00000000</pan>
-				<lpfFrequency>0x7FFFFFFF</lpfFrequency>
-				<lpfResonance>0x00000000</lpfResonance>
-				<hpfFrequency>0x80000000</hpfFrequency>
-				<hpfResonance>0x80000000</hpfResonance>
-				<envelope1>
-					<attack>0x80000000</attack>
-					<decay>0xE6666654</decay>
-					<sustain>0x7FFFFFD2</sustain>
-					<release>0x80000000</release>
-				</envelope1>
-				<envelope2>
-					<attack>0xE6666654</attack>
-					<decay>0xE6666654</decay>
-					<sustain>0xFFFFFFE9</sustain>
-					<release>0xE6666654</release>
-				</envelope2>
-				<lfo1Rate>0x1999997E</lfo1Rate>
-				<lfo2Rate>0x00000000</lfo2Rate>
-				<modulator1Amount>0x80000000</modulator1Amount>
-				<modulator1Feedback>0x80000000</modulator1Feedback>
-				<modulator2Amount>0x80000000</modulator2Amount>
-				<modulator2Feedback>0x80000000</modulator2Feedback>
-				<carrier1Feedback>0x80000000</carrier1Feedback>
-				<carrier2Feedback>0x80000000</carrier2Feedback>
-				<modFXRate>0x00000000</modFXRate>
-				<modFXDepth>0x00000000</modFXDepth>
-				<delayRate>0x00000000</delayRate>
-				<delayFeedback>0x80000000</delayFeedback>
-				<reverbAmount>0x80000000</reverbAmount>
-				<arpeggiatorRate>0x00000000</arpeggiatorRate>
-				<patchCables>
-					<patchCable>
-						<source>velocity</source>
-						<destination>volume</destination>
-						<amount>0x3FFFFFE8</amount>
-					</patchCable>
-				</patchCables>
-				<stutterRate>0x00000000</stutterRate>
-				<sampleRateReduction>0x80000000</sampleRateReduction>
-				<bitCrush>0x80000000</bitCrush>
-				<equalizer>
-					<bass>0x00000000</bass>
-					<treble>0x00000000</treble>
-					<bassFrequency>0x00000000</bassFrequency>
-					<trebleFrequency>0x00000000</trebleFrequency>
-				</equalizer>
-				<modFXOffset>0x00000000</modFXOffset>
-				<modFXFeedback>0x00000000</modFXFeedback>
-			</defaultParams>
-			<midiKnobs>
-			</midiKnobs>
-			<modKnobs>
-				<modKnob>
-					<controlsParam>pan</controlsParam>
-				</modKnob>
-				<modKnob>
-					<controlsParam>volumePostFX</controlsParam>
-				</modKnob>
-				<modKnob>
-					<controlsParam>lpfResonance</controlsParam>
-				</modKnob>
-				<modKnob>
-					<controlsParam>lpfFrequency</controlsParam>
-				</modKnob>
-				<modKnob>
-					<controlsParam>env1Release</controlsParam>
-				</modKnob>
-				<modKnob>
-					<controlsParam>env1Attack</controlsParam>
-				</modKnob>
-				<modKnob>
-					<controlsParam>delayFeedback</controlsParam>
-				</modKnob>
-				<modKnob>
-					<controlsParam>delayRate</controlsParam>
-				</modKnob>
-				<modKnob>
-					<controlsParam>reverbAmount</controlsParam>
-				</modKnob>
-				<modKnob>
-					<controlsParam>volumePostReverbSend</controlsParam>
-					<patchAmountFromSource>compressor</patchAmountFromSource>
-				</modKnob>
-				<modKnob>
-					<controlsParam>pitch</controlsParam>
-					<patchAmountFromSource>lfo1</patchAmountFromSource>
-				</modKnob>
-				<modKnob>
-					<controlsParam>lfo1Rate</controlsParam>
-				</modKnob>
-				<modKnob>
-					<controlsParam>pitch</controlsParam>
-				</modKnob>
-				<modKnob>
-					<controlsParam>stutterRate</controlsParam>
-				</modKnob>
-				<modKnob>
-					<controlsParam>bitcrushAmount</controlsParam>
-				</modKnob>
-				<modKnob>
-					<controlsParam>sampleRateReduction</controlsParam>
-				</modKnob>
-			</modKnobs>
-		</sound>
-		<sound>
-			<name>RIM</name>
-			<osc1>
-				<type>sample</type>
-				<transpose>0</transpose>
-				<cents>0</cents>
-				<loopMode>1</loopMode>
-				<reversed>0</reversed>
-				<timeStretchEnable>0</timeStretchEnable>
-				<timeStretchAmount>0</timeStretchAmount>
-				<fileName>SAMPLES/MYSAMPLES/Metal Hits/MTLHIT_CURIOUS_SHRT_ZENHISER.wav</fileName>
-				<zone>
-					<startMilliseconds>0</startMilliseconds>
-					<endMilliseconds>106</endMilliseconds>
+					<endMilliseconds>98</endMilliseconds>
 				</zone>
 			</osc1>
 			<osc2>
@@ -737,10 +391,10 @@
 				<reversed>0</reversed>
 				<timeStretchEnable>0</timeStretchEnable>
 				<timeStretchAmount>0</timeStretchAmount>
-				<fileName>SAMPLES/MYSAMPLES/Closed Hats/CH_ELIOT_1_TICK.wav</fileName>
+				<fileName>SAMPLES/MYSAMPLES/Closed Hats/CH_BRT_TICK_E8_MIDOCA.wav</fileName>
 				<zone>
 					<startMilliseconds>0</startMilliseconds>
-					<endMilliseconds>81</endMilliseconds>
+					<endMilliseconds>59</endMilliseconds>
 				</zone>
 			</osc1>
 			<osc2>
@@ -910,10 +564,10 @@
 				<reversed>0</reversed>
 				<timeStretchEnable>0</timeStretchEnable>
 				<timeStretchAmount>0</timeStretchAmount>
-				<fileName>SAMPLES/MYSAMPLES/Open Hats/OH_FINAL_VNYL_SHRT.wav</fileName>
+				<fileName>SAMPLES/MYSAMPLES/Open Hats/OH_GLTCH_SHRT.wav</fileName>
 				<zone>
 					<startMilliseconds>0</startMilliseconds>
-					<endMilliseconds>314</endMilliseconds>
+					<endMilliseconds>118</endMilliseconds>
 				</zone>
 			</osc1>
 			<osc2>
@@ -1074,7 +728,7 @@
 			</modKnobs>
 		</sound>
 		<sound>
-			<name>PRC1</name>
+			<name>SHKR</name>
 			<osc1>
 				<type>sample</type>
 				<transpose>0</transpose>
@@ -1083,10 +737,10 @@
 				<reversed>0</reversed>
 				<timeStretchEnable>0</timeStretchEnable>
 				<timeStretchAmount>0</timeStretchAmount>
-				<fileName>SAMPLES/MYSAMPLES/Recordings/REC_BASS_DOR_03_C22.wav</fileName>
+				<fileName>SAMPLES/MYSAMPLES/Shakers/SHK_WARM_DEEPER_SHRT_KSHMR.wav</fileName>
 				<zone>
 					<startMilliseconds>0</startMilliseconds>
-					<endMilliseconds>569</endMilliseconds>
+					<endMilliseconds>174</endMilliseconds>
 				</zone>
 			</osc1>
 			<osc2>
@@ -1247,7 +901,7 @@
 			</modKnobs>
 		</sound>
 		<sound>
-			<name>PRC2</name>
+			<name>PERC</name>
 			<osc1>
 				<type>sample</type>
 				<transpose>0</transpose>
@@ -1256,10 +910,10 @@
 				<reversed>0</reversed>
 				<timeStretchEnable>0</timeStretchEnable>
 				<timeStretchAmount>0</timeStretchAmount>
-				<fileName>SAMPLES/MYSAMPLES/Vocals/VOX_DAKEAT_SHRT_A.wav</fileName>
+				<fileName>SAMPLES/MYSAMPLES/Percussion/SNAP_WARM_GTFRK_SHRT_FREAKY_2.wav</fileName>
 				<zone>
 					<startMilliseconds>0</startMilliseconds>
-					<endMilliseconds>430</endMilliseconds>
+					<endMilliseconds>319</endMilliseconds>
 				</zone>
 			</osc1>
 			<osc2>
@@ -1420,7 +1074,7 @@
 			</modKnobs>
 		</sound>
 		<sound>
-			<name>PRC3</name>
+			<name>MTL1</name>
 			<osc1>
 				<type>sample</type>
 				<transpose>0</transpose>
@@ -1429,10 +1083,10 @@
 				<reversed>0</reversed>
 				<timeStretchEnable>0</timeStretchEnable>
 				<timeStretchAmount>0</timeStretchAmount>
-				<fileName>SAMPLES/MYSAMPLES/Open Hats/OH_ELIOT_SHRT_C8.wav</fileName>
+				<fileName>SAMPLES/MYSAMPLES/Metal Hits/MTLHIT_FFT_TICK_6_DDMU5.wav</fileName>
 				<zone>
 					<startMilliseconds>0</startMilliseconds>
-					<endMilliseconds>142</endMilliseconds>
+					<endMilliseconds>49</endMilliseconds>
 				</zone>
 			</osc1>
 			<osc2>
@@ -1593,7 +1247,7 @@
 			</modKnobs>
 		</sound>
 		<sound>
-			<name>CYMB</name>
+			<name>MTL2</name>
 			<osc1>
 				<type>sample</type>
 				<transpose>0</transpose>
@@ -1602,10 +1256,10 @@
 				<reversed>0</reversed>
 				<timeStretchEnable>0</timeStretchEnable>
 				<timeStretchAmount>0</timeStretchAmount>
-				<fileName>SAMPLES/MYSAMPLES/Crashes/CRSH_STICKS_DOWN_Em_DAN_MAYO.wav</fileName>
+				<fileName>SAMPLES/MYSAMPLES/Metal Hits/MTLHIT_FFT_TICK_DDMU5.wav</fileName>
 				<zone>
 					<startMilliseconds>0</startMilliseconds>
-					<endMilliseconds>1500</endMilliseconds>
+					<endMilliseconds>77</endMilliseconds>
 				</zone>
 			</osc1>
 			<osc2>
@@ -1766,7 +1420,7 @@
 			</modKnobs>
 		</sound>
 		<sound>
-			<name>NOIZ</name>
+			<name>RIDE</name>
 			<osc1>
 				<type>sample</type>
 				<transpose>0</transpose>
@@ -1775,10 +1429,10 @@
 				<reversed>0</reversed>
 				<timeStretchEnable>0</timeStretchEnable>
 				<timeStretchAmount>0</timeStretchAmount>
-				<fileName>SAMPLES/MYSAMPLES/Recordings/REC_BASS_DOR_06_C01.wav</fileName>
+				<fileName>SAMPLES/MYSAMPLES/Rides/RD_BRT_EDG_MID.wav</fileName>
 				<zone>
-					<startMilliseconds>0</startMilliseconds>
-					<endMilliseconds>815</endMilliseconds>
+					<startMilliseconds>26</startMilliseconds>
+					<endMilliseconds>1122</endMilliseconds>
 				</zone>
 			</osc1>
 			<osc2>
@@ -1939,7 +1593,7 @@
 			</modKnobs>
 		</sound>
 		<sound>
-			<name>TONE</name>
+			<name>CRSH</name>
 			<osc1>
 				<type>sample</type>
 				<transpose>0</transpose>
@@ -1948,10 +1602,356 @@
 				<reversed>0</reversed>
 				<timeStretchEnable>0</timeStretchEnable>
 				<timeStretchAmount>0</timeStretchAmount>
-				<fileName>SAMPLES/MYSAMPLES/Vocals/VOX_SMMELO_MID_D5.wav</fileName>
+				<fileName>SAMPLES/MYSAMPLES/Crashes/CRSH_CYM_WARM_SLAM_XLNG.wav</fileName>
 				<zone>
 					<startMilliseconds>0</startMilliseconds>
-					<endMilliseconds>706</endMilliseconds>
+					<endMilliseconds>2484</endMilliseconds>
+				</zone>
+			</osc1>
+			<osc2>
+				<type>sample</type>
+				<transpose>0</transpose>
+				<cents>0</cents>
+				<loopMode>1</loopMode>
+				<reversed>0</reversed>
+				<timeStretchEnable>0</timeStretchEnable>
+				<timeStretchAmount>0</timeStretchAmount>
+				<fileName></fileName>
+				<zone>
+					<startMilliseconds>0</startMilliseconds>
+					<endMilliseconds>9999999</endMilliseconds>
+				</zone>
+			</osc2>
+			<polyphonic>0</polyphonic>
+			<clippingAmount>0</clippingAmount>
+			<voicePriority>1</voicePriority>
+			<sideChainSend>2147483647</sideChainSend>
+			<lfo1>
+				<type>sine</type>
+				<syncLevel>0</syncLevel>
+			</lfo1>
+			<lfo2>
+				<type>sine</type>
+			</lfo2>
+			<mode>subtractive</mode>
+			<unison>
+				<num>1</num>
+				<detune>8</detune>
+			</unison>
+			<compressor>
+				<syncLevel>6</syncLevel>
+				<attack>327244</attack>
+				<release>936</release>
+			</compressor>
+			<delay>
+				<pingPong>1</pingPong>
+				<analog>0</analog>
+				<syncLevel>7</syncLevel>
+			</delay>
+			<lpfMode>24dB</lpfMode>
+			<modFXType>none</modFXType>
+			<defaultParams>
+				<arpeggiatorGate>0x00000000</arpeggiatorGate>
+				<portamento>0x80000000</portamento>
+				<compressorShape>0xDC28F5B2</compressorShape>
+				<oscAVolume>0x7FFFFFFF</oscAVolume>
+				<oscAPulseWidth>0x00000000</oscAPulseWidth>
+				<oscBVolume>0x80000000</oscBVolume>
+				<oscBPulseWidth>0x00000000</oscBPulseWidth>
+				<noiseVolume>0x80000000</noiseVolume>
+				<volume>0x50000000</volume>
+				<pan>0x00000000</pan>
+				<lpfFrequency>0x7FFFFFFF</lpfFrequency>
+				<lpfResonance>0x00000000</lpfResonance>
+				<hpfFrequency>0x80000000</hpfFrequency>
+				<hpfResonance>0x80000000</hpfResonance>
+				<envelope1>
+					<attack>0x80000000</attack>
+					<decay>0xE6666654</decay>
+					<sustain>0x7FFFFFD2</sustain>
+					<release>0x80000000</release>
+				</envelope1>
+				<envelope2>
+					<attack>0xE6666654</attack>
+					<decay>0xE6666654</decay>
+					<sustain>0xFFFFFFE9</sustain>
+					<release>0xE6666654</release>
+				</envelope2>
+				<lfo1Rate>0x1999997E</lfo1Rate>
+				<lfo2Rate>0x00000000</lfo2Rate>
+				<modulator1Amount>0x80000000</modulator1Amount>
+				<modulator1Feedback>0x80000000</modulator1Feedback>
+				<modulator2Amount>0x80000000</modulator2Amount>
+				<modulator2Feedback>0x80000000</modulator2Feedback>
+				<carrier1Feedback>0x80000000</carrier1Feedback>
+				<carrier2Feedback>0x80000000</carrier2Feedback>
+				<modFXRate>0x00000000</modFXRate>
+				<modFXDepth>0x00000000</modFXDepth>
+				<delayRate>0x00000000</delayRate>
+				<delayFeedback>0x80000000</delayFeedback>
+				<reverbAmount>0x80000000</reverbAmount>
+				<arpeggiatorRate>0x00000000</arpeggiatorRate>
+				<patchCables>
+					<patchCable>
+						<source>velocity</source>
+						<destination>volume</destination>
+						<amount>0x3FFFFFE8</amount>
+					</patchCable>
+				</patchCables>
+				<stutterRate>0x00000000</stutterRate>
+				<sampleRateReduction>0x80000000</sampleRateReduction>
+				<bitCrush>0x80000000</bitCrush>
+				<equalizer>
+					<bass>0x00000000</bass>
+					<treble>0x00000000</treble>
+					<bassFrequency>0x00000000</bassFrequency>
+					<trebleFrequency>0x00000000</trebleFrequency>
+				</equalizer>
+				<modFXOffset>0x00000000</modFXOffset>
+				<modFXFeedback>0x00000000</modFXFeedback>
+			</defaultParams>
+			<midiKnobs>
+			</midiKnobs>
+			<modKnobs>
+				<modKnob>
+					<controlsParam>pan</controlsParam>
+				</modKnob>
+				<modKnob>
+					<controlsParam>volumePostFX</controlsParam>
+				</modKnob>
+				<modKnob>
+					<controlsParam>lpfResonance</controlsParam>
+				</modKnob>
+				<modKnob>
+					<controlsParam>lpfFrequency</controlsParam>
+				</modKnob>
+				<modKnob>
+					<controlsParam>env1Release</controlsParam>
+				</modKnob>
+				<modKnob>
+					<controlsParam>env1Attack</controlsParam>
+				</modKnob>
+				<modKnob>
+					<controlsParam>delayFeedback</controlsParam>
+				</modKnob>
+				<modKnob>
+					<controlsParam>delayRate</controlsParam>
+				</modKnob>
+				<modKnob>
+					<controlsParam>reverbAmount</controlsParam>
+				</modKnob>
+				<modKnob>
+					<controlsParam>volumePostReverbSend</controlsParam>
+					<patchAmountFromSource>compressor</patchAmountFromSource>
+				</modKnob>
+				<modKnob>
+					<controlsParam>pitch</controlsParam>
+					<patchAmountFromSource>lfo1</patchAmountFromSource>
+				</modKnob>
+				<modKnob>
+					<controlsParam>lfo1Rate</controlsParam>
+				</modKnob>
+				<modKnob>
+					<controlsParam>pitch</controlsParam>
+				</modKnob>
+				<modKnob>
+					<controlsParam>stutterRate</controlsParam>
+				</modKnob>
+				<modKnob>
+					<controlsParam>bitcrushAmount</controlsParam>
+				</modKnob>
+				<modKnob>
+					<controlsParam>sampleRateReduction</controlsParam>
+				</modKnob>
+			</modKnobs>
+		</sound>
+		<sound>
+			<name>VOX</name>
+			<osc1>
+				<type>sample</type>
+				<transpose>0</transpose>
+				<cents>0</cents>
+				<loopMode>1</loopMode>
+				<reversed>0</reversed>
+				<timeStretchEnable>0</timeStretchEnable>
+				<timeStretchAmount>0</timeStretchAmount>
+				<fileName>SAMPLES/MYSAMPLES/Vocals/VOX_SHRT_C_KIS.wav</fileName>
+				<zone>
+					<startMilliseconds>0</startMilliseconds>
+					<endMilliseconds>173</endMilliseconds>
+				</zone>
+			</osc1>
+			<osc2>
+				<type>sample</type>
+				<transpose>0</transpose>
+				<cents>0</cents>
+				<loopMode>1</loopMode>
+				<reversed>0</reversed>
+				<timeStretchEnable>0</timeStretchEnable>
+				<timeStretchAmount>0</timeStretchAmount>
+				<fileName></fileName>
+				<zone>
+					<startMilliseconds>0</startMilliseconds>
+					<endMilliseconds>9999999</endMilliseconds>
+				</zone>
+			</osc2>
+			<polyphonic>0</polyphonic>
+			<clippingAmount>0</clippingAmount>
+			<voicePriority>1</voicePriority>
+			<sideChainSend>2147483647</sideChainSend>
+			<lfo1>
+				<type>sine</type>
+				<syncLevel>0</syncLevel>
+			</lfo1>
+			<lfo2>
+				<type>sine</type>
+			</lfo2>
+			<mode>subtractive</mode>
+			<unison>
+				<num>1</num>
+				<detune>8</detune>
+			</unison>
+			<compressor>
+				<syncLevel>6</syncLevel>
+				<attack>327244</attack>
+				<release>936</release>
+			</compressor>
+			<delay>
+				<pingPong>1</pingPong>
+				<analog>0</analog>
+				<syncLevel>7</syncLevel>
+			</delay>
+			<lpfMode>24dB</lpfMode>
+			<modFXType>none</modFXType>
+			<defaultParams>
+				<arpeggiatorGate>0x00000000</arpeggiatorGate>
+				<portamento>0x80000000</portamento>
+				<compressorShape>0xDC28F5B2</compressorShape>
+				<oscAVolume>0x7FFFFFFF</oscAVolume>
+				<oscAPulseWidth>0x00000000</oscAPulseWidth>
+				<oscBVolume>0x80000000</oscBVolume>
+				<oscBPulseWidth>0x00000000</oscBPulseWidth>
+				<noiseVolume>0x80000000</noiseVolume>
+				<volume>0x50000000</volume>
+				<pan>0x00000000</pan>
+				<lpfFrequency>0x7FFFFFFF</lpfFrequency>
+				<lpfResonance>0x00000000</lpfResonance>
+				<hpfFrequency>0x80000000</hpfFrequency>
+				<hpfResonance>0x80000000</hpfResonance>
+				<envelope1>
+					<attack>0x80000000</attack>
+					<decay>0xE6666654</decay>
+					<sustain>0x7FFFFFD2</sustain>
+					<release>0x80000000</release>
+				</envelope1>
+				<envelope2>
+					<attack>0xE6666654</attack>
+					<decay>0xE6666654</decay>
+					<sustain>0xFFFFFFE9</sustain>
+					<release>0xE6666654</release>
+				</envelope2>
+				<lfo1Rate>0x1999997E</lfo1Rate>
+				<lfo2Rate>0x00000000</lfo2Rate>
+				<modulator1Amount>0x80000000</modulator1Amount>
+				<modulator1Feedback>0x80000000</modulator1Feedback>
+				<modulator2Amount>0x80000000</modulator2Amount>
+				<modulator2Feedback>0x80000000</modulator2Feedback>
+				<carrier1Feedback>0x80000000</carrier1Feedback>
+				<carrier2Feedback>0x80000000</carrier2Feedback>
+				<modFXRate>0x00000000</modFXRate>
+				<modFXDepth>0x00000000</modFXDepth>
+				<delayRate>0x00000000</delayRate>
+				<delayFeedback>0x80000000</delayFeedback>
+				<reverbAmount>0x80000000</reverbAmount>
+				<arpeggiatorRate>0x00000000</arpeggiatorRate>
+				<patchCables>
+					<patchCable>
+						<source>velocity</source>
+						<destination>volume</destination>
+						<amount>0x3FFFFFE8</amount>
+					</patchCable>
+				</patchCables>
+				<stutterRate>0x00000000</stutterRate>
+				<sampleRateReduction>0x80000000</sampleRateReduction>
+				<bitCrush>0x80000000</bitCrush>
+				<equalizer>
+					<bass>0x00000000</bass>
+					<treble>0x00000000</treble>
+					<bassFrequency>0x00000000</bassFrequency>
+					<trebleFrequency>0x00000000</trebleFrequency>
+				</equalizer>
+				<modFXOffset>0x00000000</modFXOffset>
+				<modFXFeedback>0x00000000</modFXFeedback>
+			</defaultParams>
+			<midiKnobs>
+			</midiKnobs>
+			<modKnobs>
+				<modKnob>
+					<controlsParam>pan</controlsParam>
+				</modKnob>
+				<modKnob>
+					<controlsParam>volumePostFX</controlsParam>
+				</modKnob>
+				<modKnob>
+					<controlsParam>lpfResonance</controlsParam>
+				</modKnob>
+				<modKnob>
+					<controlsParam>lpfFrequency</controlsParam>
+				</modKnob>
+				<modKnob>
+					<controlsParam>env1Release</controlsParam>
+				</modKnob>
+				<modKnob>
+					<controlsParam>env1Attack</controlsParam>
+				</modKnob>
+				<modKnob>
+					<controlsParam>delayFeedback</controlsParam>
+				</modKnob>
+				<modKnob>
+					<controlsParam>delayRate</controlsParam>
+				</modKnob>
+				<modKnob>
+					<controlsParam>reverbAmount</controlsParam>
+				</modKnob>
+				<modKnob>
+					<controlsParam>volumePostReverbSend</controlsParam>
+					<patchAmountFromSource>compressor</patchAmountFromSource>
+				</modKnob>
+				<modKnob>
+					<controlsParam>pitch</controlsParam>
+					<patchAmountFromSource>lfo1</patchAmountFromSource>
+				</modKnob>
+				<modKnob>
+					<controlsParam>lfo1Rate</controlsParam>
+				</modKnob>
+				<modKnob>
+					<controlsParam>pitch</controlsParam>
+				</modKnob>
+				<modKnob>
+					<controlsParam>stutterRate</controlsParam>
+				</modKnob>
+				<modKnob>
+					<controlsParam>bitcrushAmount</controlsParam>
+				</modKnob>
+				<modKnob>
+					<controlsParam>sampleRateReduction</controlsParam>
+				</modKnob>
+			</modKnobs>
+		</sound>
+		<sound>
+			<name>REC</name>
+			<osc1>
+				<type>sample</type>
+				<transpose>0</transpose>
+				<cents>0</cents>
+				<loopMode>1</loopMode>
+				<reversed>0</reversed>
+				<timeStretchEnable>0</timeStretchEnable>
+				<timeStretchAmount>0</timeStretchAmount>
+				<fileName>SAMPLES/MYSAMPLES/Recordings/REC_BASS_DOR_03_C15.wav</fileName>
+				<zone>
+					<startMilliseconds>0</startMilliseconds>
+					<endMilliseconds>1754</endMilliseconds>
 				</zone>
 			</osc1>
 			<osc2>

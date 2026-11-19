@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from . import config as C
-from .curate import build_kits, name_kits_by_kick
+from .curate import FOLDER_LAYOUT, build_kits, name_kits_by_kick, use_folder_classes
 from .deluge_xml import write_kits
 from .report import classification_summary, kits_json, kits_markdown
 from .scan import read_csv, scan
@@ -17,8 +17,8 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="dorcula")
     ap.add_argument("command", choices=("scan", "curate", "all"))
     ap.add_argument("--features", type=Path, help="default: features.csv in the output folder")
-    ap.add_argument("--source", default="", help="build only from this SAMPLES subfolder; "
-                    "kits get real names and outputs go to out/<source>/")
+    ap.add_argument("--source", default="", help="build only from this SAMPLES subfolder: rows are filled "
+                    "by its subfolders, kits get short names and outputs go to out/<source>/")
     ap.add_argument("--kits-folder", default=C.KITS_OUT_DIR.name, help="folder under KITS/ for --to-card")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--to-card", action="store_true", help="copy generated kits to KITS/DORCULA on the card")
@@ -36,9 +36,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"wrote {features} and scan_summary.md")
     if args.command in ("curate", "all"):
         rows = read_csv(features)
-        kits = build_kits(rows)
         if args.source:
+            kits = build_kits(use_folder_classes(rows), FOLDER_LAYOUT)
             name_kits_by_kick(kits)
+        else:
+            kits = build_kits(rows)
         kit_dir = out_dir / "kits"
         if kit_dir.exists():
             shutil.rmtree(kit_dir)

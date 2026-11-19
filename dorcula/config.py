@@ -49,6 +49,31 @@ MASKING_GROUPS = (
     {"HATC", "PRC3", "NOIZ"},
     {"KICK", "PRC1", "TONE"},
 )
+# Kits built from one curated folder (--source): every row draws only from the subfolder that names its kind, so
+# a row's label is always true. A row whose subfolder has no usable one-shot is left out of the kit.
+FOLDER_KIT_SLOTS = (
+    ("KICK", "Kicks"),
+    ("SNAR", "Snares"),
+    ("CLAP", "Claps"),
+    ("HATC", "Closed Hats"),
+    ("HATO", "Open Hats"),
+    ("SHKR", "Shakers"),
+    ("PERC", "Percussion"),
+    ("MTL1", "Metal Hits"),
+    ("MTL2", "Metal Hits"),
+    ("RIDE", "Rides"),
+    ("CRSH", "Crashes"),
+    ("VOX", "Vocals"),
+    ("REC", "Recordings"),
+)
+FOLDER_MASKING_GROUPS = (
+    {"SNAR", "CLAP"},
+    {"PERC", "MTL1", "MTL2"},
+    {"HATC", "SHKR"},
+    {"HATO", "RIDE", "CRSH"},
+)
+# Audio verdicts that keep a file out of a one-shot row even when it is filed in a one-shot folder.
+NOT_ONESHOT_CLASSES = {"loop"}
 KICK_CLUSTERS = 7
 KITS_PER_CLUSTER_MAX = 3
 MIN_PEAK_DBFS = -18.0
@@ -56,4 +81,6 @@ MAX_LEAD_SILENCE_MS = 40.0
 MAX_ONESHOT_SECONDS = 4.0
 MAX_CYMBAL_SECONDS = 7.0
 MAX_TONAL_SECONDS = 3.0
+MAX_SECONDS_BY_CLASS = {"cymbal": MAX_CYMBAL_SECONDS, "noise": MAX_CYMBAL_SECONDS, "tonal": MAX_TONAL_SECONDS,
+                        "Crashes": MAX_CYMBAL_SECONDS, "Rides": MAX_CYMBAL_SECONDS}
 ROW_VOLUME_HEX = "0x50000000"     # factory kit drum default
