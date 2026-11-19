@@ -243,7 +243,23 @@ def score(cand: dict, slot: str, kit: Kit, uses: dict[str, int], layout: Layout)
                    "pack": pack, "confirmed": confirmed, "usage": usage}
 
 
-def build_kits(rows: list[dict], layout: Layout = AUDIO_LAYOUT) -> list[Kit]:
+def seed_counts(cluster_sizes: list[int], max_kits: int | None) -> list[int]:
+    """How many kits each kick cluster seeds.
+
+    By default a few per cluster, by its size. With max_kits, seeds are dealt one cluster at a time until that
+    many kits are reached or the kicks run out, so every kick family keeps its share.
+    """
+    if max_kits is None:
+        return [min(C.KITS_PER_CLUSTER_MAX, max(1, size // 4), size) for size in cluster_sizes]
+    counts = [0] * len(cluster_sizes)
+    while sum(counts) < min(max_kits, sum(cluster_sizes)):
+        for i, size in enumerate(cluster_sizes):
+            if counts[i] < size and sum(counts) < max_kits:
+                counts[i] += 1
+    return counts
+
+
+def build_kits(rows: list[dict], layout: Layout = AUDIO_LAYOUT, max_kits: int | None = None) -> list[Kit]:
     pool = usable_oneshots(rows, layout)
     attach_character(pool)
     by_class: dict[str, list[dict]] = {}
@@ -256,9 +272,8 @@ def build_kits(rows: list[dict], layout: Layout = AUDIO_LAYOUT) -> list[Kit]:
     clusters = cluster_kicks(kicks, C.KICK_CLUSTERS)
     uses: dict[str, int] = {}
     kits: list[Kit] = []
-    for members in clusters:
-        n_kits = min(C.KITS_PER_CLUSTER_MAX, max(1, len(members) // 4))
-        seeds = [m for m in members if m["folder"] != "MULTISAMPLES"] or members
+    cluster_seeds = [[m for m in members if m["folder"] != "MULTISAMPLES"] or members for members in clusters]
+    for seeds, n_kits in zip(cluster_seeds, seed_counts([len(s) for s in cluster_seeds], max_kits)):
         for seed in seeds[:n_kits]:
             kit = Kit(name="", family=describe_kick(seed, kicks))
             _add_row(kit, seed, seed_slot, {"fit": seed.get("slot_fit", 0.5)}, uses)

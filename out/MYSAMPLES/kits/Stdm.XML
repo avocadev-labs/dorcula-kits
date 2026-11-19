@@ -1256,10 +1256,10 @@
 				<reversed>0</reversed>
 				<timeStretchEnable>0</timeStretchEnable>
 				<timeStretchAmount>0</timeStretchAmount>
-				<fileName>SAMPLES/MYSAMPLES/Metal Hits/MTLHIT_BLIP_BOUNCIN_MID_C4.wav</fileName>
+				<fileName>SAMPLES/MYSAMPLES/Metal Hits/MTLHIT_GLAS_SHRT_2_DDMU5.wav</fileName>
 				<zone>
 					<startMilliseconds>0</startMilliseconds>
-					<endMilliseconds>90</endMilliseconds>
+					<endMilliseconds>181</endMilliseconds>
 				</zone>
 			</osc1>
 			<osc2>
@@ -1775,10 +1775,10 @@
 				<reversed>0</reversed>
 				<timeStretchEnable>0</timeStretchEnable>
 				<timeStretchAmount>0</timeStretchAmount>
-				<fileName>SAMPLES/MYSAMPLES/Vocals/VOX_PHRS_LET_IT_DROP_DRY_MID_Am_ELIMINATE.wav</fileName>
+				<fileName>SAMPLES/MYSAMPLES/Vocals/VOX_WORDS_DONE_MID_C_KSHMR.wav</fileName>
 				<zone>
 					<startMilliseconds>0</startMilliseconds>
-					<endMilliseconds>784</endMilliseconds>
+					<endMilliseconds>378</endMilliseconds>
 				</zone>
 			</osc1>
 			<osc2>
@@ -1948,10 +1948,10 @@
 				<reversed>0</reversed>
 				<timeStretchEnable>0</timeStretchEnable>
 				<timeStretchAmount>0</timeStretchAmount>
-				<fileName>SAMPLES/MYSAMPLES/Recordings/REC_BASS_DOR_03_C19.wav</fileName>
+				<fileName>SAMPLES/MYSAMPLES/Recordings/REC_BASS_DOR_03_C13.wav</fileName>
 				<zone>
 					<startMilliseconds>0</startMilliseconds>
-					<endMilliseconds>514</endMilliseconds>
+					<endMilliseconds>502</endMilliseconds>
 				</zone>
 			</osc1>
 			<osc2>

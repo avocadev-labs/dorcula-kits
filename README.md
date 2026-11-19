@@ -13,6 +13,7 @@ $PY -m dorcula scan                        # -> out/features.csv, out/scan_summa
 $PY -m dorcula curate --to-card            # -> out/kits/*.XML, out/kits.md, copies to KITS/DORCULA/
 $PY -m dorcula all --to-card
 $PY -m dorcula all --source MYSAMPLES --kits-folder "My Kits" --to-card   # one sample folder, named kits
+$PY -m dorcula curate --source MYSAMPLES --kits-folder "My Kits" --kits 20 --to-card   # ask for a kit count
 PYTHONPATH=. $PY -m pytest -q tests        # if pytest is installed; tests also run as plain functions
 ```
 

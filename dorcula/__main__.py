@@ -19,6 +19,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--features", type=Path, help="default: features.csv in the output folder")
     ap.add_argument("--source", default="", help="build only from this SAMPLES subfolder: rows are filled "
                     "by its subfolders, kits get short names and outputs go to out/<source>/")
+    ap.add_argument("--kits", type=int, help="how many kits to build (default: a few per kick family)")
     ap.add_argument("--kits-folder", default=C.KITS_OUT_DIR.name, help="folder under KITS/ for --to-card")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--to-card", action="store_true", help="copy generated kits to KITS/DORCULA on the card")
@@ -37,10 +38,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.command in ("curate", "all"):
         rows = read_csv(features)
         if args.source:
-            kits = build_kits(use_folder_classes(rows), FOLDER_LAYOUT)
+            kits = build_kits(use_folder_classes(rows), FOLDER_LAYOUT, args.kits)
             name_kits_by_kick(kits)
         else:
-            kits = build_kits(rows)
+            kits = build_kits(rows, max_kits=args.kits)
         kit_dir = out_dir / "kits"
         if kit_dir.exists():
             shutil.rmtree(kit_dir)

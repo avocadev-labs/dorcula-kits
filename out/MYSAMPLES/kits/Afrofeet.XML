@@ -737,10 +737,10 @@
 				<reversed>0</reversed>
 				<timeStretchEnable>0</timeStretchEnable>
 				<timeStretchAmount>0</timeStretchAmount>
-				<fileName>SAMPLES/MYSAMPLES/Shakers/SHK_TAMB_BRT_DISCO_TAMBOHIT_MID_MPM.wav</fileName>
+				<fileName>SAMPLES/MYSAMPLES/Shakers/SHK_TAMB_BRT_TAMBRN_KORG_DDD_5_SHRT.wav</fileName>
 				<zone>
-					<startMilliseconds>0</startMilliseconds>
-					<endMilliseconds>363</endMilliseconds>
+					<startMilliseconds>25</startMilliseconds>
+					<endMilliseconds>201</endMilliseconds>
 				</zone>
 			</osc1>
 			<osc2>
@@ -1083,10 +1083,10 @@
 				<reversed>0</reversed>
 				<timeStretchEnable>0</timeStretchEnable>
 				<timeStretchAmount>0</timeStretchAmount>
-				<fileName>SAMPLES/MYSAMPLES/Metal Hits/MTLHIT_CWBL_WARM_SHRT_A#5.wav</fileName>
+				<fileName>SAMPLES/MYSAMPLES/Metal Hits/MTLHIT_SHRT_B4_2.wav</fileName>
 				<zone>
-					<startMilliseconds>24</startMilliseconds>
-					<endMilliseconds>233</endMilliseconds>
+					<startMilliseconds>0</startMilliseconds>
+					<endMilliseconds>162</endMilliseconds>
 				</zone>
 			</osc1>
 			<osc2>
@@ -1256,10 +1256,10 @@
 				<reversed>0</reversed>
 				<timeStretchEnable>0</timeStretchEnable>
 				<timeStretchAmount>0</timeStretchAmount>
-				<fileName>SAMPLES/MYSAMPLES/Metal Hits/MTLHIT_FFT_TICK_A#3_DDMU5.wav</fileName>
+				<fileName>SAMPLES/MYSAMPLES/Metal Hits/MTLHIT_Alesis_1_LTHR.wav</fileName>
 				<zone>
 					<startMilliseconds>0</startMilliseconds>
-					<endMilliseconds>105</endMilliseconds>
+					<endMilliseconds>425</endMilliseconds>
 				</zone>
 			</osc1>
 			<osc2>
@@ -1775,10 +1775,10 @@
 				<reversed>0</reversed>
 				<timeStretchEnable>0</timeStretchEnable>
 				<timeStretchAmount>0</timeStretchAmount>
-				<fileName>SAMPLES/MYSAMPLES/Vocals/VOX_YEAH_DRY_DISTROTED_SHOUT_SHRT_E.wav</fileName>
+				<fileName>SAMPLES/MYSAMPLES/Vocals/VOX_DAKEAT_SHRT_A.wav</fileName>
 				<zone>
 					<startMilliseconds>0</startMilliseconds>
-					<endMilliseconds>344</endMilliseconds>
+					<endMilliseconds>430</endMilliseconds>
 				</zone>
 			</osc1>
 			<osc2>

@@ -737,10 +737,10 @@
 				<reversed>0</reversed>
 				<timeStretchEnable>0</timeStretchEnable>
 				<timeStretchAmount>0</timeStretchAmount>
-				<fileName>SAMPLES/MYSAMPLES/Shakers/SHK_SHKR_ELIOT_SHRT_16_KSHMR.wav</fileName>
+				<fileName>SAMPLES/MYSAMPLES/Shakers/SHK_TAMB_BRT_DISCO_TAMBOHIT_MID_MPM.wav</fileName>
 				<zone>
 					<startMilliseconds>0</startMilliseconds>
-					<endMilliseconds>158</endMilliseconds>
+					<endMilliseconds>363</endMilliseconds>
 				</zone>
 			</osc1>
 			<osc2>
@@ -1083,10 +1083,10 @@
 				<reversed>0</reversed>
 				<timeStretchEnable>0</timeStretchEnable>
 				<timeStretchAmount>0</timeStretchAmount>
-				<fileName>SAMPLES/MYSAMPLES/Metal Hits/MTLHIT_DRK_INDUSTRY_SHRT_C4.wav</fileName>
+				<fileName>SAMPLES/MYSAMPLES/Metal Hits/MTLHIT_CWBL_WARM_SHRT_A#5.wav</fileName>
 				<zone>
-					<startMilliseconds>0</startMilliseconds>
-					<endMilliseconds>262</endMilliseconds>
+					<startMilliseconds>24</startMilliseconds>
+					<endMilliseconds>233</endMilliseconds>
 				</zone>
 			</osc1>
 			<osc2>
@@ -1256,10 +1256,10 @@
 				<reversed>0</reversed>
 				<timeStretchEnable>0</timeStretchEnable>
 				<timeStretchAmount>0</timeStretchAmount>
-				<fileName>SAMPLES/MYSAMPLES/Metal Hits/MTLHIT_CWBL_WARM_SHRT_A#5.wav</fileName>
+				<fileName>SAMPLES/MYSAMPLES/Metal Hits/MTLHIT_DRK_INDUSTRY_SHRT_C4.wav</fileName>
 				<zone>
-					<startMilliseconds>24</startMilliseconds>
-					<endMilliseconds>233</endMilliseconds>
+					<startMilliseconds>0</startMilliseconds>
+					<endMilliseconds>262</endMilliseconds>
 				</zone>
 			</osc1>
 			<osc2>
@@ -1429,10 +1429,10 @@
 				<reversed>0</reversed>
 				<timeStretchEnable>0</timeStretchEnable>
 				<timeStretchAmount>0</timeStretchAmount>
-				<fileName>SAMPLES/MYSAMPLES/Rides/RD_Oberheim_Dx_LTHR.wav</fileName>
+				<fileName>SAMPLES/MYSAMPLES/Rides/RD_KRYPT_LNG_2.wav</fileName>
 				<zone>
 					<startMilliseconds>0</startMilliseconds>
-					<endMilliseconds>1273</endMilliseconds>
+					<endMilliseconds>1455</endMilliseconds>
 				</zone>
 			</osc1>
 			<osc2>
@@ -1602,10 +1602,10 @@
 				<reversed>0</reversed>
 				<timeStretchEnable>0</timeStretchEnable>
 				<timeStretchAmount>0</timeStretchAmount>
-				<fileName>SAMPLES/MYSAMPLES/Crashes/CRSH_SNR_WARM_FBTDFX_XLNG.wav</fileName>
+				<fileName>SAMPLES/MYSAMPLES/Crashes/CRSH_BRT_LNG_GHOSTHACK.wav</fileName>
 				<zone>
 					<startMilliseconds>0</startMilliseconds>
-					<endMilliseconds>3794</endMilliseconds>
+					<endMilliseconds>2461</endMilliseconds>
 				</zone>
 			</osc1>
 			<osc2>
@@ -1775,10 +1775,10 @@
 				<reversed>0</reversed>
 				<timeStretchEnable>0</timeStretchEnable>
 				<timeStretchAmount>0</timeStretchAmount>
-				<fileName>SAMPLES/MYSAMPLES/Vocals/VOX_YEAH_DRY_DISTROTED_SHOUT_SHRT_E.wav</fileName>
+				<fileName>SAMPLES/MYSAMPLES/Vocals/VOX_WORDS_DONE_MID_C_KSHMR.wav</fileName>
 				<zone>
 					<startMilliseconds>0</startMilliseconds>
-					<endMilliseconds>344</endMilliseconds>
+					<endMilliseconds>378</endMilliseconds>
 				</zone>
 			</osc1>
 			<osc2>
