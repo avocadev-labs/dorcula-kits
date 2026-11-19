@@ -27,13 +27,15 @@ DESCRIPTOR_TOKENS = {"SHRT", "MID", "LNG", "DRK", "BRT", "CRSP", "DIST", "MT", "
 class Layout:
     """Which rows a kit has, which class fills each one, and what may stand in for or mask what."""
     slots: tuple            # (row name, class), bottom row first; the first one seeds the kit
+    audio_gate: bool        # drop samples that do not measure as one-shots (length, onsets, leading silence)
     fallback: dict          # class -> other classes to draw from when it has nothing compatible left
     masking_groups: tuple   # sets of row names that share a register
 
 
-AUDIO_LAYOUT = Layout(C.KIT_SLOTS, SLOT_FALLBACK, C.MASKING_GROUPS)
-# Rows named after the folder they draw from and never filled from anywhere else.
-FOLDER_LAYOUT = Layout(C.FOLDER_KIT_SLOTS, {}, C.FOLDER_MASKING_GROUPS)
+AUDIO_LAYOUT = Layout(C.KIT_SLOTS, True, SLOT_FALLBACK, C.MASKING_GROUPS)
+# Rows named after the folder they draw from and never filled from anywhere else. What is a one-shot was already
+# decided by the file names, so the audio gate is off.
+FOLDER_LAYOUT = Layout(C.FOLDER_KIT_SLOTS, False, {}, C.FOLDER_MASKING_GROUPS)
 
 
 @dataclass
@@ -74,29 +76,14 @@ def _folder_rank(row: dict) -> int:
 def use_folder_classes(rows: list[dict]) -> list[dict]:
     """Class each sample by the subfolder it is filed in, trusting the curator over the audio verdict.
 
-    The audio verdict still vetoes loops that are filed in a one-shot folder. Each sample also gets the `bpm`
-    its file name starts with (0 if none), for matching loop rows.
+    Give it one-shots only: what is a loop is decided by the file name (see loop_kits.filename_bpm).
     """
     filed = []
     for r in rows:
         parts = r["path"].split("/")
-        if len(parts) < 3 or (r["category"] in C.NOT_ONESHOT_CLASSES and parts[1] not in C.LOOP_FOLDERS):
-            continue
-        filed.append({**r, "category": parts[1], "slot_fit": 0.5, "hint_agrees": False,
-                      "bpm": filename_bpm(parts[-1])})
+        if len(parts) > 2:
+            filed.append({**r, "category": parts[1], "slot_fit": 0.5, "hint_agrees": False})
     return filed
-
-
-def filename_bpm(file_name: str) -> int:
-    """Tempo from a `125_Drum_Loop.wav` style name, or 0 when the name does not start with one."""
-    match = re.match(r"(\d{2,3})_", file_name)
-    return int(match.group(1)) if match else 0
-
-
-def _tempo_clash(cand: dict, kit: Kit) -> float:
-    """1 if this loop's tempo differs from the tempo the kit's loop rows already settled on, else 0."""
-    kit_bpm = next((r["bpm"] for r in kit.rows if r.get("bpm")), 0)
-    return float(bool(cand.get("bpm")) and bool(kit_bpm) and cand["bpm"] != kit_bpm)
 
 
 def usable_oneshots(rows: list[dict], layout: Layout) -> list[dict]:
@@ -111,7 +98,7 @@ def usable_oneshots(rows: list[dict], layout: Layout) -> list[dict]:
         limit = C.MAX_SECONDS_BY_CLASS.get(r["category"], C.MAX_ONESHOT_SECONDS)
         is_oneshot = (r["lead_silence_ms"] <= C.MAX_LEAD_SILENCE_MS and r["trimmed_ms"] <= limit * 1000
                       and r["onset_count"] <= 2)
-        if r["peak_dbfs"] < C.MIN_PEAK_DBFS or not (is_oneshot or r["category"] in C.LOOP_FOLDERS):
+        if r["peak_dbfs"] < C.MIN_PEAK_DBFS or (layout.audio_gate and not is_oneshot):
             continue
         prev = keep.get(r["md5"])
         if prev is None or _folder_rank(r) < _folder_rank(prev):
@@ -253,11 +240,9 @@ def score(cand: dict, slot: str, kit: Kit, uses: dict[str, int], layout: Layout)
         r["folder"] == "MULTISAMPLES" and r["path"].rsplit("/", 1)[0] == cand["path"].rsplit("/", 1)[0]
         for r in kit.rows) else 0.0
     register = 0.3 * _bump_f0(cand["f0_hz"], 40, 400) if slot == "TONE" else 0.0  # bass-register stabs
-    tempo = C.TEMPO_MISMATCH_PENALTY * _tempo_clash(cand, kit)
-    total = (0.8 * fit + 1.0 * coherence - 1.0 * masking + pitch + pack + confirmed + same_map + register - usage
-             - tempo)
+    total = 0.8 * fit + 1.0 * coherence - 1.0 * masking + pitch + pack + confirmed + same_map + register - usage
     return total, {"fit": fit, "coherence": coherence, "masking": masking, "pitch": pitch,
-                   "pack": pack, "confirmed": confirmed, "usage": usage, "tempo": tempo}
+                   "pack": pack, "confirmed": confirmed, "usage": usage}
 
 
 def seed_counts(cluster_sizes: list[int], max_kits: int | None) -> list[int]:

@@ -49,8 +49,9 @@ MASKING_GROUPS = (
     {"HATC", "PRC3", "NOIZ"},
     {"KICK", "PRC1", "TONE"},
 )
-# Kits built from one curated folder (--source): every row draws only from the subfolder that names its kind, so
-# a row's label is always true. A row whose subfolder has no usable one-shot is left out of the kit.
+# Kits built from one curated folder (--source). A file whose name starts with a tempo is a loop and goes to the
+# loop kits; everything else is a one-shot. Every one-shot row draws only from the subfolder that names its kind,
+# so a row's label is always true. A row whose subfolder has no usable one-shot is left out of the kit.
 FOLDER_KIT_SLOTS = (
     ("KICK", "Kicks"),
     ("SNAR", "Snares"),
@@ -64,12 +65,8 @@ FOLDER_KIT_SLOTS = (
     ("CRSH", "Crashes"),
     ("VOX", "Vocals"),
     ("REC", "Recordings"),
-    ("LOOP", "Drum Loops"),     # first of the loop rows: it sets the kit's tempo for the ones after it
-    ("BRK", "Breaks and Grooves"),
     ("FILL", "Fills"),
-    ("HATL", "Hats"),
-    ("FX", "FX"),
-    ("MEL", "Melodic"),
+    ("BRK", "Breaks and Grooves"),
     ("MULT", "Multisamples"),
     ("REVW", "To Review"),
 )
@@ -79,11 +76,13 @@ FOLDER_MASKING_GROUPS = (
     {"HATC", "SHKR"},
     {"HATO", "RIDE", "CRSH"},
 )
-# Audio verdicts that keep a file out of a one-shot row even when it is filed in a one-shot folder.
-NOT_ONESHOT_CLASSES = {"loop"}
-# Folders of loops and long material: their rows take any length, and are matched on tempo instead.
-LOOP_FOLDERS = {"Drum Loops", "Breaks and Grooves", "Fills", "Hats", "FX", "Melodic", "Multisamples", "To Review"}
-TEMPO_MISMATCH_PENALTY = 0.8
+# Loop kits: one tempo per kit. Tempos with fewer loops than this share a kit with the rest of their range.
+LOOP_TEMPO_MIN_FILES = 6
+LOOP_TEMPO_RANGES = (("Slow Loops", 0, 100), ("Mid Loops", 100, 135), ("Fast Loops", 135, 1000))
+LOOP_KIT_ROWS = 16
+LOOP_KITS_FOLDER = "LOOPS"
+LOOP_ROW_LABELS = {"Drum Loops": "DRM", "Percussion": "PRC", "Breaks and Grooves": "BRK", "Hats": "HAT",
+                   "Melodic": "MEL", "To Review": "REV", "Claps": "CLP", "Snares": "SNR", "FX": "FX"}
 KICK_CLUSTERS = 7
 KITS_PER_CLUSTER_MAX = 3
 MIN_PEAK_DBFS = -18.0
