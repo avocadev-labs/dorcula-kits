@@ -33,4 +33,6 @@ a folder; nothing else on the card is modified. With `--source`, only that `SAMP
 analysed, reports go to `out/<source>/`, and kits get a short name from their seed kick instead of `DRC NN`.
 In that mode a row is filled only from the subfolder that names its kind (`FOLDER_KIT_SLOTS` in `config.py`:
 KICK from `Kicks`, CLAP from `Claps`, ...), never from another one, so a row that would have no real
-candidate is left out rather than mislabelled. Audio analysis then only vetoes loops and ranks candidates.
+candidate is left out rather than mislabelled. Audio analysis then only vetoes loops in the one-shot folders
+and ranks candidates. `LOOP_FOLDERS` rows take loops of any length; a kit's loop rows are steered to one tempo,
+read from the `125_` prefix of the file name.

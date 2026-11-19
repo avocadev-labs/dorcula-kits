@@ -59,21 +59,31 @@ FOLDER_KIT_SLOTS = (
     ("HATO", "Open Hats"),
     ("SHKR", "Shakers"),
     ("PERC", "Percussion"),
-    ("MTL1", "Metal Hits"),
-    ("MTL2", "Metal Hits"),
+    ("METL", "Metal Hits"),
     ("RIDE", "Rides"),
     ("CRSH", "Crashes"),
     ("VOX", "Vocals"),
     ("REC", "Recordings"),
+    ("LOOP", "Drum Loops"),     # first of the loop rows: it sets the kit's tempo for the ones after it
+    ("BRK", "Breaks and Grooves"),
+    ("FILL", "Fills"),
+    ("HATL", "Hats"),
+    ("FX", "FX"),
+    ("MEL", "Melodic"),
+    ("MULT", "Multisamples"),
+    ("REVW", "To Review"),
 )
 FOLDER_MASKING_GROUPS = (
     {"SNAR", "CLAP"},
-    {"PERC", "MTL1", "MTL2"},
+    {"PERC", "METL"},
     {"HATC", "SHKR"},
     {"HATO", "RIDE", "CRSH"},
 )
 # Audio verdicts that keep a file out of a one-shot row even when it is filed in a one-shot folder.
 NOT_ONESHOT_CLASSES = {"loop"}
+# Folders of loops and long material: their rows take any length, and are matched on tempo instead.
+LOOP_FOLDERS = {"Drum Loops", "Breaks and Grooves", "Fills", "Hats", "FX", "Melodic", "Multisamples", "To Review"}
+TEMPO_MISMATCH_PENALTY = 0.8
 KICK_CLUSTERS = 7
 KITS_PER_CLUSTER_MAX = 3
 MIN_PEAK_DBFS = -18.0
