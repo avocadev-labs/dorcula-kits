@@ -12,6 +12,7 @@ PY=~/.venvs/rekordbox-ai/bin/python        # has numpy, scipy, soundfile, libros
 $PY -m dorcula scan                        # -> out/features.csv, out/scan_summary.md (~3,400 files)
 $PY -m dorcula curate --to-card            # -> out/kits/*.XML, out/kits.md, copies to KITS/DORCULA/
 $PY -m dorcula all --to-card
+$PY -m dorcula all --source MYSAMPLES --kits-folder "My Kits" --to-card   # one sample folder, named kits
 PYTHONPATH=. $PY -m pytest -q tests        # if pytest is installed; tests also run as plain functions
 ```
 
@@ -26,5 +27,6 @@ The Deluge must be in SD-card (USB drive) mode for the card to be mounted.
 - `dorcula/deluge_xml.py` — writes factory-format kit XML from `templates/`.
 - `dorcula/report.py` — Markdown/JSON reports. `dorcula/config.py` — all tunables.
 
-Generated kits live in `KITS/DORCULA/` on the card and can be deleted as a folder; nothing else on the
-card is modified.
+Generated kits live in `KITS/DORCULA/` on the card (or the `--kits-folder` given) and can be deleted as
+a folder; nothing else on the card is modified. With `--source`, only that `SAMPLES/` subfolder is
+analysed, reports go to `out/<source>/`, and kits are named after their seed kick instead of `DRC NN`.

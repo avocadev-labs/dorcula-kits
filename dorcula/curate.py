@@ -244,6 +244,22 @@ def build_kits(rows: list[dict]) -> list[Kit]:
     return kits
 
 
+def kick_title(row: dict) -> str:
+    """The seed kick's own word (`BD_DRK_FUNKSTORUNG_MID_2_KSHMR` -> `Funkstorung`), or "" if it has none."""
+    tokens = re.split(r"[\W_]+", row["path"].split("/")[-1].rsplit(".", 1)[0])[1:]
+    words = [t for t in tokens if t.isalpha() and len(t) >= 3 and t.upper() not in DESCRIPTOR_TOKENS]
+    return words[0].title() if words else ""
+
+
+def name_kits_by_kick(kits: list[Kit]) -> None:
+    """Replace the `DRC NN` numbering with unique real names: seed-kick word + family adjectives."""
+    taken: dict[str, int] = {}
+    for kit in kits:
+        base = f"{kick_title(kit.rows[0])} {kit.family}".strip()
+        taken[base] = taken.get(base, 0) + 1
+        kit.name = base if taken[base] == 1 else f"{base} {taken[base]}"
+
+
 def _pick(kit: Kit, slot: str, cls: str, by_class: dict, uses: dict):
     taken = {r["md5"] for r in kit.rows}
     for pool_cls in (cls, *SLOT_FALLBACK.get(cls, ())):

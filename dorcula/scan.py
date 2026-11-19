@@ -29,8 +29,9 @@ def _work(path: Path) -> dict:
     return rec
 
 
-def scan(out_csv: Path, workers: int = 8) -> list[dict]:
-    files = discover(C.SAMPLES_DIR)
+def scan(out_csv: Path, workers: int = 8, source: str = "") -> list[dict]:
+    """Analyse SAMPLES, or only its `source` subfolder; paths stay relative to SAMPLES either way."""
+    files = discover(C.SAMPLES_DIR / source)
     print(f"analysing {len(files)} files with {workers} workers", file=sys.stderr)
     with Pool(workers) as pool:
         rows = []
