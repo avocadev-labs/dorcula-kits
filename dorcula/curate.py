@@ -11,8 +11,6 @@ from . import config as C
 
 XML_UNSAFE = "&<>\""
 FOLDER_PREFERENCE = ("DRUMS", "OCTA", "RYTM", "Artists", "MULTISAMPLES", "RECORD", "RESAMPLE", "EXPORTS")
-ONESHOT_CLASSES = {slot_class for _, slot_class in C.KIT_SLOTS}
-SLOT_CLASS = dict(C.KIT_SLOTS)
 # Fallback pools when a slot's own class has nothing compatible left.
 SLOT_FALLBACK = {"rim": ("perc", "snare"), "tom": ("perc",), "shaker": ("hat_closed", "perc"),
                  "noise": ("fx", "hat_open"), "tonal": ("perc", "tom"), "cymbal": ("hat_open",),
@@ -20,7 +18,24 @@ SLOT_FALLBACK = {"rim": ("perc", "snare"), "tom": ("perc",), "shaker": ("hat_clo
 CHARACTER_WEIGHTS = {"slope": 0.6, "flat_top": 0.6, "crest": 0.6, "bandwidth": 1.0,
                      "attack": 0.8, "rel_length": 0.8, "rel_bright": 0.6, "level": 0.5, "width": 0.5}
 COHERENCE_SIGMA = 1.3
+# Words in a kick's file name that say nothing about which kick it is.
+GENERIC_KICK_WORDS = {"DRUM", "KICK"}
 DESCRIPTOR_TOKENS = {"SHRT", "MID", "LNG", "DRK", "BRT", "CRSP", "DIST", "MT", "SM", "A", "B", "C", "D", "E", "F", "G"}
+
+
+@dataclass(frozen=True)
+class Layout:
+    """Which rows a kit has, which class fills each one, and what may stand in for or mask what."""
+    slots: tuple            # (row name, class), bottom row first; the first one seeds the kit
+    audio_gate: bool        # drop samples that do not measure as one-shots (length, onsets, leading silence)
+    fallback: dict          # class -> other classes to draw from when it has nothing compatible left
+    masking_groups: tuple   # sets of row names that share a register
+
+
+AUDIO_LAYOUT = Layout(C.KIT_SLOTS, True, SLOT_FALLBACK, C.MASKING_GROUPS)
+# Rows named after the folder they draw from and never filled from anywhere else. What is a one-shot was already
+# decided by the file names, so the audio gate is off.
+FOLDER_LAYOUT = Layout(C.FOLDER_KIT_SLOTS, False, {}, C.FOLDER_MASKING_GROUPS)
 
 
 @dataclass
@@ -58,18 +73,32 @@ def _folder_rank(row: dict) -> int:
     return FOLDER_PREFERENCE.index(row["folder"]) if row["folder"] in FOLDER_PREFERENCE else len(FOLDER_PREFERENCE)
 
 
-def usable_oneshots(rows: list[dict]) -> list[dict]:
+def use_folder_classes(rows: list[dict]) -> list[dict]:
+    """Class each sample by the subfolder it is filed in, trusting the curator over the audio verdict.
+
+    Give it one-shots only: what is a loop is decided by the file name (see loop_kits.filename_bpm).
+    """
+    filed = []
+    for r in rows:
+        parts = r["path"].split("/")
+        if len(parts) > 2:
+            filed.append({**r, "category": parts[1], "slot_fit": 0.5, "hint_agrees": False})
+    return filed
+
+
+def usable_oneshots(rows: list[dict], layout: Layout) -> list[dict]:
     """Quality gate + content de-duplication (RYTM mirrors OCTA; keep the preferred folder's copy)."""
+    classes = {slot_class for _, slot_class in layout.slots}
     keep: dict[str, dict] = {}
     for r in rows:
-        if r.get("error") or r.get("is_silent") or r["category"] not in ONESHOT_CLASSES:
+        if r.get("error") or r.get("is_silent") or r["category"] not in classes:
             continue
         if any(ch in r["path"] for ch in XML_UNSAFE):   # Deluge's XML reader does not unescape entities
             continue
-        limit = (C.MAX_CYMBAL_SECONDS if r["category"] in ("cymbal", "noise")
-                 else C.MAX_TONAL_SECONDS if r["category"] == "tonal" else C.MAX_ONESHOT_SECONDS)
-        if (r["peak_dbfs"] < C.MIN_PEAK_DBFS or r["lead_silence_ms"] > C.MAX_LEAD_SILENCE_MS
-                or r["trimmed_ms"] > limit * 1000 or r["onset_count"] > 2):
+        limit = C.MAX_SECONDS_BY_CLASS.get(r["category"], C.MAX_ONESHOT_SECONDS)
+        is_oneshot = (r["lead_silence_ms"] <= C.MAX_LEAD_SILENCE_MS and r["trimmed_ms"] <= limit * 1000
+                      and r["onset_count"] <= 2)
+        if r["peak_dbfs"] < C.MIN_PEAK_DBFS or (layout.audio_gate and not is_oneshot):
             continue
         prev = keep.get(r["md5"])
         if prev is None or _folder_rank(r) < _folder_rank(prev):
@@ -164,9 +193,9 @@ def describe_kick(kick: dict, kicks: list[dict]) -> str:
     return " ".join(words)
 
 
-def _masking(cand: dict, slot: str, kit: Kit) -> float:
+def _masking(cand: dict, slot: str, kit: Kit, masking_groups: tuple) -> float:
     """Spectral overlap with rows that share this slot's register (0 = no masking)."""
-    groups = [g for g in C.MASKING_GROUPS if slot in g]
+    groups = [g for g in masking_groups if slot in g]
     pen = []
     for row in kit.rows:
         if any(row["slot"] in g for g in groups):
@@ -198,10 +227,10 @@ def _bump_f0(f0: float, lo: float, hi: float) -> float:
     return float(np.exp(-(np.log2(f0 / (lo if f0 < lo else hi)) / 0.5) ** 2))
 
 
-def score(cand: dict, slot: str, kit: Kit, uses: dict[str, int]) -> tuple[float, dict]:
+def score(cand: dict, slot: str, kit: Kit, uses: dict[str, int], layout: Layout) -> tuple[float, dict]:
     d = np.linalg.norm(cand["character"] - kit.mean_character) if kit.character else 0.0
     coherence = float(np.exp(-(d / COHERENCE_SIGMA) ** 2 / 2))
-    masking = _masking(cand, slot, kit)
+    masking = _masking(cand, slot, kit, layout.masking_groups)
     pitch = _pitch_relation(cand, kit) if slot in ("TONE", "PRC1") else 0.0
     pack = 0.1 if cand["source"] and cand["source"] == kit.rows[0]["source"] else 0.0
     usage = 0.3 * uses.get(cand["md5"], 0)
@@ -216,26 +245,42 @@ def score(cand: dict, slot: str, kit: Kit, uses: dict[str, int]) -> tuple[float,
                    "pack": pack, "confirmed": confirmed, "usage": usage}
 
 
-def build_kits(rows: list[dict]) -> list[Kit]:
-    pool = usable_oneshots(rows)
+def seed_counts(cluster_sizes: list[int], max_kits: int | None) -> list[int]:
+    """How many kits each kick cluster seeds.
+
+    By default a few per cluster, by its size. With max_kits, seeds are dealt one cluster at a time until that
+    many kits are reached or the kicks run out, so every kick family keeps its share.
+    """
+    if max_kits is None:
+        return [min(C.KITS_PER_CLUSTER_MAX, max(1, size // 4), size) for size in cluster_sizes]
+    counts = [0] * len(cluster_sizes)
+    while sum(counts) < min(max_kits, sum(cluster_sizes)):
+        for i, size in enumerate(cluster_sizes):
+            if counts[i] < size and sum(counts) < max_kits:
+                counts[i] += 1
+    return counts
+
+
+def build_kits(rows: list[dict], layout: Layout = AUDIO_LAYOUT, max_kits: int | None = None) -> list[Kit]:
+    pool = usable_oneshots(rows, layout)
     attach_character(pool)
     by_class: dict[str, list[dict]] = {}
     for r in pool:
         by_class.setdefault(r["category"], []).append(r)
-    kicks = sorted(by_class.get("kick", []), key=lambda r: r["path"])
+    seed_slot, seed_class = layout.slots[0]
+    kicks = sorted(by_class.get(seed_class, []), key=lambda r: r["path"])
     if len(kicks) < 2:
         raise RuntimeError("need at least two kicks to build kits")
     clusters = cluster_kicks(kicks, C.KICK_CLUSTERS)
     uses: dict[str, int] = {}
     kits: list[Kit] = []
-    for members in clusters:
-        n_kits = min(C.KITS_PER_CLUSTER_MAX, max(1, len(members) // 4))
-        seeds = [m for m in members if m["folder"] != "MULTISAMPLES"] or members
+    cluster_seeds = [[m for m in members if m["folder"] != "MULTISAMPLES"] or members for members in clusters]
+    for seeds, n_kits in zip(cluster_seeds, seed_counts([len(s) for s in cluster_seeds], max_kits)):
         for seed in seeds[:n_kits]:
             kit = Kit(name="", family=describe_kick(seed, kicks))
-            _add_row(kit, seed, "KICK", {"fit": seed.get("slot_fit", 0.5)}, uses)
-            for slot, cls in C.KIT_SLOTS[1:]:
-                chosen = _pick(kit, slot, cls, by_class, uses)
+            _add_row(kit, seed, seed_slot, {"fit": seed.get("slot_fit", 0.5)}, uses)
+            for slot, cls in layout.slots[1:]:
+                chosen = _pick(kit, slot, cls, by_class, uses, layout)
                 if chosen is not None:
                     _add_row(kit, *chosen, uses)
             kits.append(kit)
@@ -244,13 +289,30 @@ def build_kits(rows: list[dict]) -> list[Kit]:
     return kits
 
 
-def _pick(kit: Kit, slot: str, cls: str, by_class: dict, uses: dict):
+def kick_title(row: dict) -> str:
+    """The seed kick's own word (`BD_DRK_FUNKSTORUNG_MID_2_KSHMR` -> `Funkstorung`), or "" if it has none."""
+    tokens = re.split(r"[\W_]+", row["path"].split("/")[-1].rsplit(".", 1)[0])[1:]
+    words = [t for t in tokens if t.isalpha() and len(t) >= 3
+             and t.upper() not in DESCRIPTOR_TOKENS | GENERIC_KICK_WORDS]
+    return words[0].title() if words else ""
+
+
+def name_kits_by_kick(kits: list[Kit]) -> None:
+    """Replace the `DRC NN` numbering with short unique names: the seed kick's word, else its first adjective."""
+    taken: dict[str, int] = {}
+    for kit in kits:
+        base = kick_title(kit.rows[0]) or kit.family.split()[0]
+        taken[base] = taken.get(base, 0) + 1
+        kit.name = base if taken[base] == 1 else f"{base} {taken[base]}"
+
+
+def _pick(kit: Kit, slot: str, cls: str, by_class: dict, uses: dict, layout: Layout):
     taken = {r["md5"] for r in kit.rows}
-    for pool_cls in (cls, *SLOT_FALLBACK.get(cls, ())):
+    for pool_cls in (cls, *layout.fallback.get(cls, ())):
         cands = [c for c in by_class.get(pool_cls, []) if c["md5"] not in taken and c.get("slot_fit", 0) >= 0.3]
         if not cands:
             continue
-        scored = [(score(c, slot, kit, uses), c) for c in cands]
+        scored = [(score(c, slot, kit, uses, layout), c) for c in cands]
         (total, parts), best = max(scored, key=lambda t: t[0][0])
         if pool_cls != cls:
             parts["fallback_from"] = pool_cls
