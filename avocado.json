@@ -1,0 +1,16 @@
+{
+  "$schema": "https://raw.githubusercontent.com/avocadev-labs/AvocadoSync/main/docs/avocado.schema.json",
+  "id": "dorcula-kits",
+  "name": "Dorcula Kits",
+  "type": "development",
+  "summary": "Deluge kit builder: analyses the samples on the Deluge SD card and assembles sonically matched drum kits.",
+  "repository": "avocadev-labs/dorcula-kits",
+  "platforms": [
+    "macOS"
+  ],
+  "tags": [
+    "DRUM",
+    "UTILITIES"
+  ],
+  "components": []
+}
